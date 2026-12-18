@@ -6,7 +6,7 @@ Mayank Wadaskar · first drafted Dec 8, 2026 (before the hackathon), updated Dec
 
 Pehredaar is an AI that answers every call to an elderly parent's basic keypad phone first, blocks scam callers before the phone rings, and alerts the family instantly. It runs on AWS and needs no smartphone, app or internet on the parent's side.
 
-**Tagline:** This winter, keep your parents safe from scam calls. **Website:** [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/)
+**Tagline:** This winter, keep your parents safe from scam calls. **Website:** [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/) **Explainer:** [pehredaar-winter-hacks-zdvo.vercel.app/explainer.html](https://pehredaar-winter-hacks-zdvo.vercel.app/explainer.html)
 
 | Item | Details |
 | --- | --- |
