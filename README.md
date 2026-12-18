@@ -39,10 +39,10 @@ never cut off.
 The idea, research and architecture were planned before the hackathon. The call-screening code
 (`src/`, `tests/`, `template.yaml`, `scripts/`) was written from scratch during Winter Hacks.
 
-The project website and the explainer page in `site/` are the exception: both were built on Dec 8,
-before the hackathon, and added here on Dec 18. During the hackathon they only got small updates: the
-US-number demo note, the link to this repo, the explainer's status and plan, and the deploy script's
-default region.
+The project website, the explainer page (`site/`) and the pitch deck (`docs/pitch-deck.pdf`) are the
+exception: all three were made on Dec 8, before the hackathon, and added here on Dec 18. During the
+hackathon they only got small updates: the US-number demo note, the link to this repo, the explainer's
+status and plan, the deck's "What's next" slide, and the deploy script's default region.
 
 ## What's in the repo
 
@@ -60,6 +60,7 @@ default region.
 | `site/explainer.html` | A one-page explainer of Pehredaar for family and judges (built before the hackathon) |
 | `docs/architecture.md` | How the pieces fit: contact flow, what the bot says, how verdicts are decided, data, alerts |
 | `docs/build-plan.md` | The day-by-day plan for Dec 17–20, with risks and fallbacks |
+| `docs/pitch-deck.pdf` | The 13-slide pitch deck (made before the hackathon) |
 | `docs/demo-script.md` | The 3-minute demo: the Bhopal opener, three live calls, and the close |
 | `docs/setup.md` | Console steps for the Lex V2 bot and the Amazon Connect contact flow |
 
