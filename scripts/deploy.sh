@@ -101,6 +101,12 @@ ok "alerts go to chat $CHAT_ID"
 unset TOKEN
 
 step "4/5 Deploy the stack (takes 2-4 minutes)"
+STATUS=$(aws cloudformation describe-stacks --stack-name "$STACK" --query "Stacks[0].StackStatus" --output text 2>/dev/null || true)
+if [ "$STATUS" = "ROLLBACK_COMPLETE" ]; then
+  echo "   An earlier attempt failed and left an empty stack behind; removing it first."
+  aws cloudformation delete-stack --stack-name "$STACK"
+  aws cloudformation wait stack-delete-complete --stack-name "$STACK"
+fi
 sam deploy --stack-name "$STACK" --region "$REGION" --capabilities CAPABILITY_IAM \
   --resolve-s3 --no-confirm-changeset --no-fail-on-empty-changeset \
   --parameter-overrides "TelegramChatId=$CHAT_ID" "BedrockModelId=$MODEL_ID" "ParentName=$PARENT_NAME"

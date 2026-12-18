@@ -41,20 +41,18 @@ Resources:
   ContactsTable:
     Type: AWS::DynamoDB::Table
     Properties:
-      BillingMode: PAY_PER_REQUEST
+      BillingMode: PAY_PER_REQUEST  # encrypted at rest by default with an AWS owned key
       AttributeDefinitions:
         - AttributeName: phone
           AttributeType: S
       KeySchema:
         - AttributeName: phone
           KeyType: HASH
-      SSESpecification:
-        SSEEnabled: true
 
   CallsTable:
     Type: AWS::DynamoDB::Table
     Properties:
-      BillingMode: PAY_PER_REQUEST
+      BillingMode: PAY_PER_REQUEST  # encrypted at rest by default with an AWS owned key
       AttributeDefinitions:
         - AttributeName: contact_id
           AttributeType: S
@@ -68,8 +66,6 @@ Resources:
       TimeToLiveSpecification:
         AttributeName: expires_at
         Enabled: true
-      SSESpecification:
-        SSEEnabled: true
 
   AllowlistFunction:
     Type: AWS::Serverless::Function
