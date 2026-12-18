@@ -201,7 +201,7 @@ bash site/deploy.sh
 ## Tests
 
 ```bash
-pip install pytest
+pip install -r requirements-dev.txt
 pytest -q
 ```
 
