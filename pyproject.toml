@@ -1,0 +1,13 @@
+[project]
+name = "pehredaar"
+version = "0.1.0"
+description = "AI call screener for keypad phones, on Amazon Connect, Lex and Bedrock"
+requires-python = ">=3.12"
+dependencies = ["boto3>=1.35"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
