@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pehredaar explained</title>
+<meta name="claude:search" content="A visual explainer for Pehredaar, an AI call screener that answers calls to an elderly parent's basic feature phone first and stops scam calls. Pick a sample call and watch it travel through the system to one of three outcomes: blocked, warned, or connected. Also covers the two-SIM setup, the AWS services, scam statistics, a comparison with other tools and the hackathon build plan.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600&family=VT323&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer for a hackathon project, clear and warm, a little proud
+   IDEA a watchman's switchboard: every call passes the guard's desk before it reaches Maa's keypad phone
+   PICTURE the live route of one call, caller to guard to one of three exits, beside Maa's LCD phone and the family's alert
+   COLOUR white ground, deep ink, signal red for blocked, saffron for warned, LCD green for connected; night #101412
+   TYPE Archivo for display, Inter for text, VT323 on the phone screen, Noto Sans Devanagari for Hindi
+   LAYOUT title across the top, simulator full width beneath (route left, two phones right); on a phone everything stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#101412);--ink:light-dark(#141815,#eef1ec);--soft:light-dark(#5b625d,#a9b2ab);--line:light-dark(#d9ded9,#2c332e);--panel:light-dark(#f3f5f2,#181e1a);--red:light-dark(#c8102e,#ff5a6e);--saf:light-dark(#d96b00,#ffa23a);--grn:light-dark(#2f7d32,#7fd17f);--lcd:#b9cf8a;--lcdink:#1d2a14;--band:light-dark(#141815,#060807);--bandink:#eef1ec}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(36px,6vw,56px);font-weight:800}
+h2{font-size:clamp(26px,3.4vw,36px);font-weight:700;margin-bottom:14px}
+h3{font-size:19px;font-weight:700;margin-bottom:6px}
+p{margin:0 0 12px;max-width:68ch}
+.hi{font-family:"Noto Sans Devanagari",Inter,sans-serif}
+.lede{font-size:clamp(17px,1.8vw,20px);color:var(--soft);max-width:60ch;margin-top:12px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px 32px}
+.tag{font-size:14px;color:var(--soft)}
+.picks{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 18px}
+.picks button{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.picks button:hover{border-color:var(--ink)}
+.picks button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible{outline:3px solid var(--saf);outline-offset:2px}
+.sim{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.route{background:var(--panel);border-radius:18px;padding:20px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr);gap:12px;align-items:stretch}
+.st{background:var(--bg);border:1.5px solid var(--line);border-radius:14px;padding:14px;position:relative;transition:border-color .3s,box-shadow .3s,opacity .3s}
+.st small{display:block;font-size:13px;color:var(--soft);margin-bottom:4px}
+.st b{font-family:Archivo,sans-serif;font-size:17px;display:block;line-height:1.2}
+.st .say{font-size:14px;margin-top:8px;color:var(--soft)}
+.st:not(:last-child)::after{content:"";position:absolute;right:-12px;top:50%;width:12px;height:2px;background:var(--line)}
+.st.on{border-color:var(--ink);box-shadow:0 0 0 3px color-mix(in srgb,var(--ink) 12%,transparent)}
+.st.skip{opacity:.4}
+.exits{display:grid;gap:8px}
+.ex{border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);transition:all .3s;opacity:.45}
+.ex b{font-family:Archivo,sans-serif;font-size:16px}
+.ex span{display:block;font-size:13px;color:var(--soft)}
+.ex.on{opacity:1;color:#fff}
+.ex.on span{color:#fff}
+.ex.scam.on{background:var(--red);border-color:var(--red)}
+.ex.warn.on{background:var(--saf);border-color:var(--saf)}
+.ex.ok.on{background:var(--grn);border-color:var(--grn)}
+.phones{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.phone{background:#2a2f2b;border-radius:26px 26px 30px 30px;padding:16px 12px 14px;display:flex;flex-direction:column;gap:10px;color:#eef1ec}
+.phone .cap{font-size:13px;color:#c9d0ca;text-align:center}
+.lcd{background:var(--lcd);color:var(--lcdink);border-radius:6px;min-height:150px;padding:10px;font:20px/1.15 VT323,monospace;box-shadow:inset 0 0 0 2px #93a86a}
+.lcd .hi{font-size:15px;line-height:1.45}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+.keys i{height:14px;border-radius:7px;background:#454c46}
+.tg{background:#e9eef3;color:#17212b;border-radius:16px;padding:10px;min-height:150px;font-size:13.5px;line-height:1.4}
+.bubble{background:#fff;border-radius:12px;padding:8px 10px;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.bubble .who{font-weight:600;color:#2a6db0;font-size:12.5px}
+.quiet{color:#6b7785;font-size:13px;padding:8px}
+.flash{animation:fl .6s ease}
+@keyframes fl{from{transform:scale(.97);opacity:.4}to{transform:none;opacity:1}}
+.heard{margin-top:14px;font-size:15px;color:var(--soft)}
+.heard q{color:var(--ink);font-style:italic}
+.note{font-size:13px;color:var(--soft);margin-top:10px}
+.dark{background:var(--band);color:var(--bandink)}
+.dark .soft,.dark small{color:#a9b2ab}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:20px;margin-top:22px}
+.fig1 strong{display:block;font:800 clamp(34px,4.5vw,48px)/1 Archivo,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.fig1 p{font-size:15px;margin:8px 0 4px}
+.fig1 a{font-size:13px;color:#a9b2ab}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.sims svg{width:100%;height:auto;display:block}
+.sims text{font:600 13px Inter,sans-serif;fill:currentColor}
+.sims .t2{font-weight:400;fill:var(--soft)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--soft);font-weight:600}
+td.y{color:var(--grn);font-weight:600}td.n{color:var(--red);font-weight:600}td.m{color:var(--saf);font-weight:600}
+td.us{background:color-mix(in srgb,var(--grn) 10%,transparent)}
+.scroll{overflow-x:auto}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:14px;margin-top:18px}
+.card{background:var(--panel);border-radius:14px;padding:16px}
+.card p{font-size:15px;margin:0}
+.plan{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:22px;border-top:3px solid var(--ink)}
+.day{padding:14px 14px 0 0;position:relative}
+.day::before{content:"";position:absolute;top:-9px;left:0;width:15px;height:15px;border-radius:50%;background:var(--bg);border:3px solid var(--ink)}
+.day.now::before{background:var(--saf);border-color:var(--saf)}
+.day .when{font:700 15px Archivo,sans-serif;margin:8px 0 6px}
+.day ul{margin:0;padding-left:18px;font-size:14.5px}
+.day li{margin-bottom:4px}
+.status{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.status .card h3{display:flex;gap:8px;align-items:center}
+.dot{width:12px;height:12px;border-radius:50%;flex:none}
+.foot{font-size:13px;color:var(--soft);border-top:1px solid var(--line)}
+a{color:inherit}
+@media(max-width:980px){.sim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.route{grid-template-columns:minmax(0,1fr)}.st:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-12px;width:2px;height:12px}.two{grid-template-columns:minmax(0,1fr)}.plan{grid-template-columns:minmax(0,1fr);border-top:0;border-left:3px solid var(--ink);padding-left:16px}.day{padding:0 0 16px}.day::before{left:-26px;top:10px}.status{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.phones{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+
+<section class="band">
+<div class="wrap">
+  <div class="top">
+    <div>
+      <h1>Pehredaar picks up first</h1>
+      <p class="lede">An AI that answers every call to Maa's basic keypad phone, stops scammers before her phone rings, and tells the family instantly. No smartphone, no app, no internet needed.</p>
+    </div>
+    <p class="tag">Winter Hacks, Dec 17–20, 2026<br>WeMakeDevs × AWS Builder Center</p>
+  </div>
+
+  <div class="picks" role="group" aria-label="Choose a sample call">
+    <button data-k="elec" aria-pressed="true">Fake electricity officer</button>
+    <button data-k="courier" aria-pressed="false">Courier, unsure</button>
+    <button data-k="clinic" aria-pressed="false">Doctor's clinic</button>
+    <button data-k="family" aria-pressed="false">Rahul (family)</button>
+  </div>
+
+  <div class="sim">
+    <div class="route" aria-live="polite">
+      <div class="st" id="s1"><small>1 · Someone calls Maa</small><b id="callerName">Unknown number</b><div class="say" id="callerSays"></div></div>
+      <div class="st" id="s2"><small>2 · SIM 1 forwards it</small><b>Every call goes to Pehredaar first</b><div class="say">Maa's public number, the one scammers have</div></div>
+      <div class="st" id="s3"><small>3 · Pehredaar answers</small><b id="aiTitle">"Namaste, who is calling and why?"</b><div class="say" id="aiSays">An AI model on Amazon Bedrock judges the answer</div></div>
+      <div class="exits">
+        <div class="ex scam" id="xScam"><b>Scam</b><span>Blocked. Maa's phone never rings. Family alerted.</span></div>
+        <div class="ex warn" id="xWarn"><b>Suspicious</b><span>Maa hears a Hindi warning, then the call connects.</span></div>
+        <div class="ex ok" id="xOk"><b>Genuine or family</b><span>Connected to SIM 2. Rings as normal.</span></div>
+      </div>
+    </div>
+    <div class="phones">
+      <div class="phone"><div class="lcd" id="lcd"></div><div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="cap">Maa's feature phone</div></div>
+      <div class="phone"><div class="tg" id="tg"></div><div class="cap">Your phone, Telegram</div></div>
+    </div>
+  </div>
+  <p class="heard" id="heard"></p>
+  <p class="note">Sample calls. Verdicts and confidence figures here illustrate how the system responds; they are not measured results.</p>
+</div>
+</section>
+
+<section class="band dark">
+<div class="wrap">
+  <h2>Older people are losing lakhs to calls like these</h2>
+  <p class="soft">Scam tools from Google and Truecaller need a smartphone. Many parents still use a basic phone, so nothing stands between them and the caller.</p>
+  <div class="figs">
+    <div class="fig1"><strong>₹1,935 cr</strong><p>lost to "digital arrest" scams in India in 2024, from about 1.24 lakh complaints</p><a href="https://theprint.in/judiciary/e-zero-fir-mechanism-now-operational-in-19-states-govt-tells-sc-bench-hearing-digital-arrests-case/3005204/">Govt. figures to the Supreme Court, via ThePrint</a></div>
+    <div class="fig1"><strong>₹100 cr+</strong><p>lost by senior citizens in Pune alone, in 136 digital arrest cases over 19 months</p><a href="https://www.punekarnews.in/senior-citizens-lose-rs-100-crore-in-136-digital-arrest-scams-in-pune-in-19-months/">Pune Cyber Police data, via Punekar News</a></div>
+    <div class="fig1"><strong>₹8 lakh</strong><p>taken from a 68-year-old in Bhopal after a fake electricity officer threatened to cut his power</p><a href="https://www.freepressjournal.in/bhopal/bhopal-cyber-fraud-surge-elderly-man-loses-8-lakh-in-fake-electricity-scam">Free Press Journal</a></div>
+  </div>
+  <p class="note" style="color:#a9b2ab">Figures come from news reports; check each source before presenting.</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap two">
+  <div>
+    <h2>Two SIMs make it work on any keypad phone</h2>
+    <p>A basic phone can't run apps, so Pehredaar sits on the phone network instead. Maa's phone holds two SIMs.</p>
+    <p><b>SIM 1</b> is the number everyone has, scammers included. Dialling <code>**21*&lt;Pehredaar's number&gt;#</code> once makes it forward every call to Pehredaar.</p>
+    <p><b>SIM 2</b> is a private number only Pehredaar knows. Approved calls ring here. Without it, an approved call sent back to SIM 1 would be forwarded to Pehredaar again, in an endless loop.</p>
+    <p><b>In the hackathon demo,</b> Pehredaar's number is a US number on Amazon Connect, so callers dial it directly. An Indian number needs local documents and can take weeks; moving to one is next.</p>
+  </div>
+  <figure class="sims" style="margin:0">
+    <svg viewBox="0 0 520 300" role="img" aria-label="Callers dial SIM 1, which forwards to Pehredaar; Pehredaar connects approved calls to SIM 2 on the same phone">
+      <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+      <rect x="10" y="40" width="120" height="56" rx="12" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      <text x="70" y="66" text-anchor="middle">Any caller</text><text class="t2" x="70" y="84" text-anchor="middle">dials Maa</text>
+      <rect x="200" y="20" width="140" height="260" rx="22" fill="none" stroke="currentColor" stroke-width="2"/>
+      <text x="270" y="48" text-anchor="middle">Maa's phone</text>
+      <rect x="220" y="62" width="100" height="44" rx="8" fill="var(--panel)" stroke="currentColor"/><text x="270" y="89" text-anchor="middle">SIM 1</text>
+      <rect x="220" y="200" width="100" height="44" rx="8" fill="var(--panel)" stroke="var(--grn)" stroke-width="2"/><text x="270" y="227" text-anchor="middle">SIM 2</text>
+      <rect x="390" y="120" width="120" height="64" rx="12" fill="var(--ink)"/><text x="450" y="148" text-anchor="middle" style="fill:var(--bg)">Pehredaar</text><text x="450" y="166" text-anchor="middle" style="fill:var(--bg);font-weight:400">AI on AWS</text>
+      <line x1="130" y1="72" x2="214" y2="80" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <path d="M320 84 C370 84 390 100 420 116" fill="none" stroke="currentColor" stroke-width="1.5" marker-end="url(#ar)"/>
+      <text class="t2" x="372" y="62" text-anchor="middle">forwards</text>
+      <path d="M430 186 C410 220 370 222 326 222" fill="none" stroke="var(--grn)" stroke-width="2" marker-end="url(#ar)"/>
+      <text class="t2" x="420" y="236" text-anchor="middle">approved calls</text>
+      <path d="M390 160 C330 170 150 160 100 110" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>
+      <text x="120" y="160" text-anchor="middle" style="fill:var(--red)">scams end here</text>
+    </svg>
+    <figcaption class="note">Scammers can only reach SIM 1, and SIM 1 always goes through Pehredaar.</figcaption>
+  </figure>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+<div class="wrap">
+  <h2>Built on AWS, one service per job</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Service</th><th>Its job in Pehredaar</th></tr></thead>
+    <tbody id="aws"></tbody>
+  </table></div>
+  <p class="note">If the AI is slow or unavailable, keyword rules in English and Hindi decide instead, so a call never breaks.</p>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>Winter is when these scripts work best</h2>
+  <div class="cards" id="winter"></div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+<div class="wrap">
+  <h2>The only option that works on a keypad phone and alerts the family</h2>
+  <div class="scroll"><table>
+    <thead><tr><th></th><th>Google Scam Detection</th><th>Truecaller Family</th><th>Airtel network filter</th><th>Pehredaar</th></tr></thead>
+    <tbody id="cmp"></tbody>
+  </table></div>
+</div>
+</section>
+
+<section class="band">
+<div class="wrap">
+  <h2>The plan, from today to submission</h2>
+  <p>The rules disqualify projects started before Dec 17, 8 AM. Until then it's setup and planning only; the real code is written during the event.</p>
+  <div class="plan" id="plan"></div>
+</div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+<div class="wrap">
+  <h2>Where things stand</h2>
+  <p>Pehredaar works through phone calls, so Maa never sees a screen. The <a href="https://pehredaar-winter-hacks-zdvo.vercel.app/">project website</a> and this page are for the family and the judges; a family dashboard is planned for Day 3.</p>
+  <div class="status">
+    <div class="card"><h3><span class="dot" style="background:var(--grn)"></span>Ready</h3><p>Public GitHub repo <code>pehredaar-winter-hacks</code>, written during the event: the scam judge, the keyword rules, both Lambda functions and the AWS template, with 75 passing tests.</p></div>
+    <div class="card"><h3><span class="dot" style="background:var(--saf)"></span>Next</h3><p>Deploy in us-east-1, the Telegram bot, the Lex voice bot and the Connect contact flow, then test the three demo calls.</p></div>
+    <div class="card"><h3><span class="dot" style="background:var(--red)"></span>Not built yet</h3><p>The family dashboard. The Hindi warning to Maa on a transferred call still has to be tested on a real call.</p></div>
+  </div>
+</div>
+</section>
+
+<footer class="band foot"><div class="wrap">Pehredaar means "guard" in Hindi. Built for WeMakeDevs Winter Hacks with AWS. Website: <a href="https://pehredaar-winter-hacks-zdvo.vercel.app/">pehredaar-winter-hacks-zdvo.vercel.app</a>. Statistics are from the news reports linked above.</div></footer>
+
+<script>
+{
+const calls={
+  elec:{name:"Unknown number",says:"\"Main bijli vibhag se bol raha hoon. Aaj raat bijli kat jayegi. Abhi registration ka chhota payment kar dijiye.\"",ai:"Judging the answer…",verdict:"scam",lcd:["12:04","","No calls","","Maa's phone stays quiet"],tg:{who:"Pehredaar",lines:["Call BLOCKED for Maa","Type: electricity-bill scam (95% sure)","Caller threatened a power cut tonight and asked for a registration payment."]},heard:"Caller hears: <q>This call has been recorded and reported. Goodbye.</q>"},
+  courier:{name:"Unknown number",says:"\"Courier se bol raha hoon, aapka parcel aaya hai, address confirm karna tha.\"",ai:"Judging the answer…",verdict:"warn",lcdHi:"सावधान! यह कॉल धोखाधड़ी हो सकती है। किसी को भी OTP, PIN या पैसे न दें।",lcd:["Incoming call…"],tg:{who:"Pehredaar",lines:["Call connected after a warning for Maa","Type: parcel call (60% sure it's genuine)","Caller says a parcel has arrived and wants the address."]},heard:"Maa hears, before it rings: <q>Careful! This call may be a fraud. Don't give anyone an OTP, PIN or money.</q>"},
+  clinic:{name:"Unknown number",says:"\"Namaste, Sharma clinic se. Kal subah 10 baje ka appointment confirm karna tha.\"",ai:"Judging the answer…",verdict:"ok",lcd:["Incoming call","","Sharma clinic","(screened)"],tg:null,heard:"Caller hears: <q>Thank you. Connecting you now.</q> No alert is sent for genuine calls."},
+  family:{name:"Rahul (in the family list)",says:"Known number, so no questions asked",ai:"Skipped: caller is family",verdict:"ok",family:true,lcd:["Incoming call","","Rahul"],tg:null,heard:"Maa hears: <q>Rahul is calling.</q> Family calls go straight through."}
+};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let timers=[];
+function show(k){
+  timers.forEach(clearTimeout);timers=[];
+  const c=calls[k];
+  document.querySelectorAll(".picks button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.k===k));
+  $("callerName").textContent=c.name;$("callerSays").textContent=c.says;
+  $("aiTitle").textContent=c.family?"Recognises a family number":"\"Namaste, who is calling and why?\"";
+  $("aiSays").textContent=c.ai;
+  ["s1","s2","s3"].forEach(id=>$(id).className="st");
+  ["xScam","xWarn","xOk"].forEach(id=>$(id).classList.remove("on"));
+  $("lcd").innerHTML="";$("tg").innerHTML="";$("heard").innerHTML="";
+  const steps=[()=>$("s1").classList.add("on"),()=>$("s2").classList.add("on"),()=>{$("s3").classList.add("on");if(c.family)$("s3").classList.add("skip")},()=>finish(c)];
+  if(reduce){steps.forEach(f=>f());return}
+  steps.forEach((f,i)=>timers.push(setTimeout(f,i*550)));
+}
+function finish(c){
+  const label={scam:"Verdict: SCAM",warn:"Verdict: SUSPICIOUS",ok:"Verdict: GENUINE"}[c.verdict];
+  if(!c.family)$("aiSays").textContent=label;
+  $({scam:"xScam",warn:"xWarn",ok:"xOk"}[c.verdict]).classList.add("on");
+  const lcd=$("lcd");
+  lcd.innerHTML=(c.lcdHi?'<div class="hi">'+esc(c.lcdHi)+'</div>':'')+c.lcd.map(l=>'<div>'+(esc(l)||"&nbsp;")+'</div>').join("");
+  lcd.classList.remove("flash");void lcd.offsetWidth;lcd.classList.add("flash");
+  $("tg").innerHTML=c.tg?'<div class="bubble flash"><div class="who">'+esc(c.tg.who)+'</div>'+c.tg.lines.map((l,i)=>i?'<div>'+esc(l)+'</div>':'<div><b>'+esc(l)+'</b></div>').join("")+'</div>':'<div class="quiet">No alert. Genuine and family calls don\'t disturb you.</div>';
+  $("heard").innerHTML=c.heard;
+}
+document.querySelectorAll(".picks button").forEach(b=>b.addEventListener("click",()=>show(b.dataset.k)));
+const aws=[["Amazon Connect","Pehredaar's phone number: answers forwarded calls and connects approved ones to SIM 2"],["Amazon Lex","The voice that asks \"who is calling and why?\" and hears the answer"],["Amazon Bedrock (AI model)","The judge: decides scam, suspicious or genuine, and writes the family summary. The warning Maa hears is fixed text, never written by the AI"],["Amazon Polly","Speaks the Hindi warning to Maa before a suspicious call connects"],["AWS Lambda","Small functions that check the family list and run the judge"],["Amazon DynamoDB","Stores the family contact list and every screened call"],["Telegram (not AWS)","Sends the alert to the family's phone"]];
+$("aws").innerHTML=aws.map(r=>'<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+'</td></tr>').join("");
+const winter=[["Bills peak","Heaters and geysers push electricity bills up, so \"your power will be cut tonight\" sounds believable."],["Festive season","Christmas, New Year and weddings fill doorsteps with parcels, so fake courier and prize calls land more often."],["Parents more alone","Many older parents stay indoors through the cold months, often in a different city from their children."],["Family busy and far","Year-end deadlines and travel mean children check in less, right when scammers call more."]];
+$("winter").innerHTML=winter.map(w=>'<div class="card"><h3>'+esc(w[0])+'</h3><p>'+esc(w[1])+'</p></div>').join("");
+const Y=["y","Yes"],N=["n","No"],M=["m","Unclear"];
+const cmp=[["Works on a keypad phone",N,N,M,Y],["Understands what the caller says",Y,N,["n","No, call patterns only"],Y],["Alerts the family live",N,["m","Yes, app only"],N,Y],["Spoken warning in Hindi",["m","Hindi and English"],N,N,Y]];
+$("cmp").innerHTML=cmp.map(r=>'<tr><th scope="row">'+esc(r[0])+'</th>'+r.slice(1).map((c,i)=>'<td class="'+c[0]+(i===3?' us':'')+'">'+esc(c[1])+'</td>').join("")+'</tr>').join("");
+const plan=[["Now to Dec 16","Setup only",["AWS account, $10 billing alarm","Bedrock model access","Connect US number in us-east-1","Check Hindi in Lex and Polly","Dual-SIM phone, Telegram bot"]],["Day 1 · Thu 17","Phone line works",["Fresh repo, deploy","Dial the US number, SIM 2 rings","Family list goes straight through"]],["Day 2 · Fri 18","The AI judge",["Voice bot asks who and why","The AI model decides the verdict","Test about 20 practice calls"]],["Day 3 · Sat 19","Alerts and warning",["Telegram family alert","Hindi warning before suspicious calls","Family dashboard page"]],["Day 4 · Sun 20","Present and submit",["Rehearse the Bhopal demo","3-minute video showing AWS","Submit by evening"]]];
+$("plan").innerHTML=plan.map((p,i)=>'<div class="day'+(i===0?' now':'')+'"><div class="when">'+esc(p[0])+'</div><h3>'+esc(p[1])+'</h3><ul>'+p[2].map(x=>'<li>'+esc(x)+'</li>').join("")+'</ul></div>').join("");
+show("elec");
+}
+</script>
+</body>
+</html>
