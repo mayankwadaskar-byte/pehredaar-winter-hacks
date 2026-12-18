@@ -135,6 +135,7 @@ status and plan, the deck's "What's next" slide, and the deploy script's default
 | `src/pehredaar/alerts.py` | Telegram alerts to the family |
 | `src/pehredaar/store.py` | DynamoDB family allowlist and call log (transcripts expire after 90 days) |
 | `template.yaml` | AWS SAM template: two Lambdas, two DynamoDB tables, IAM permissions |
+| `scripts/deploy.sh` | One-command deploy and test, for AWS CloudShell |
 | `scripts/add_contact.py` | Adds a family member to the allowlist |
 | `index.html`, `explainer.html`, `pehredaar-website.zip` | Copies of the website and explainer at the repo root, which Vercel serves |
 | `site/index.html`, `site/deploy.sh` | The project website (built before the hackathon) and a script that deploys it to AWS Amplify |
@@ -148,6 +149,10 @@ status and plan, the deck's "What's next" slide, and the deploy script's default
 
 ## Deploy
 
+**Quickest way:** in AWS CloudShell (us-east-1), run `bash scripts/deploy.sh` after cloning. It checks
+Bedrock, asks for the Telegram bot token without showing it, saves it in SSM, finds the family group,
+deploys the stack and tests the judge with a scam line and a genuine line. The steps below do the same by hand.
+
 Everything runs in one region, `us-east-1`, because Amazon Connect, the Lex V2 bot and the Lambdas must
 share it. The easiest place to run these commands is AWS CloudShell, which already has the AWS CLI, SAM
 and Python.
@@ -156,7 +161,7 @@ and Python.
    supports the Converse API. Copy its model ID, or its inference profile ID (starting with `us.`) if the
    console shows one.
 2. **Make a Telegram bot.** Message `@BotFather` on Telegram, send `/newbot` and keep the token it gives
-   you secret. Add the bot to a family group, send a message there, then open
+   you secret. Add the bot to a family group, send `/start@YourBotName` there (bots don't see ordinary group messages), then open
    `https://api.telegram.org/bot<token>/getUpdates` and copy the group's `chat.id` (it starts with `-`).
 3. **Save the token in SSM Parameter Store.** This asks for the token without showing it on screen:
 
