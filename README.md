@@ -6,7 +6,18 @@ Pehredaar picks up first. It listens to unknown callers in Hindi or English, dec
 genuine, suspicious or a scam, and only then lets the phone ring. Scam calls are blocked, suspicious
 calls come with a spoken warning to the parent, and the family gets a Telegram alert.
 
-Built for AWS Winter Hacks (Dec 17–20, 2026).
+**This winter, keep your parents safe from scam calls.**
+
+The warning Maa hears before a suspicious call connects:
+
+> **सावधान! यह कॉल धोखाधड़ी हो सकती है। किसी को भी OTP, PIN या पैसे न दें।**
+>
+> *"Careful! This call could be a fraud. Don't give anyone an OTP, a PIN or money."*
+
+No reading and no app: just a familiar language at the moment it matters. Your parent needs no
+smartphone, no app and no internet, only a dual-SIM keypad phone.
+
+Built for **Winter Hacks** (WeMakeDevs × AWS Builder Center, Bharat Builds), Dec 17–20, 2026.
 
 ## Why
 
@@ -14,6 +25,56 @@ Phone scams in India target older people who are alone at home: fake electricity
 parcel has drugs" courier calls, "digital arrest" by fake police, fake KYC and OTP requests. Most
 scam-protection apps need a smartphone. Many parents still use a keypad phone, so Pehredaar works on
 the phone network instead of on the handset.
+
+## Why winter
+
+Winter hands scammers their best scripts, and puts the people they target most at the most risk:
+
+- **Heating and electricity bills peak.** Heaters and geysers push bills up, so "your electricity will be
+  cut tonight, pay this bill now" sounds believable.
+- **It's festive season.** Christmas, New Year and wedding season bring courier and gift parcels, so
+  "a FedEx parcel in your name has drugs" and "you've won a New Year prize, pay the fee" land more often.
+  With more gifts and payments changing hands, "I sent you money by mistake" is easier to fall for.
+- **Parents are more alone.** In the cold months many elderly parents stay indoors, often in a different
+  city from their children. A scammer's call may be the only conversation of their day, and there is
+  no one beside them to say "this sounds wrong".
+- **Family is busy and far away.** Year-end deadlines and travel mean children check in less, right when
+  scammers call more.
+
+### The numbers
+
+- **Digital arrest scams alone:** about **1.24 lakh complaints and ₹1,935 crore lost in 2024**, according to
+  government figures given to the Supreme Court ([ThePrint](https://theprint.in/judiciary/e-zero-fir-mechanism-now-operational-in-19-states-govt-tells-sc-bench-hearing-digital-arrests-case/3005204/)).
+  In **January–August 2026, another ~21,900 complaints and over ₹647 crore** were reported to the court
+  ([The420](https://the420.in/?p=103978)).
+- **Older people are the main targets.** Pune Cyber Police data shows senior citizens lost **over ₹100 crore
+  in 136 digital arrest scams in 19 months** (₹53.52 crore in 2025, ₹46.27 crore in January–July 2026)
+  ([Punekar News](https://www.punekarnews.in/senior-citizens-lose-rs-100-crore-in-136-digital-arrest-scams-in-pune-in-19-months/)),
+  and Chandigarh police describe senior citizens as the primary targets ([The420](https://the420.in/chandigarh-digital-arrest-scams-8-crore-2026/)).
+- **Festive season brings more scams.** In McAfee's Diwali 2025 survey, **1 in 3 Indians** said they were
+  hit by online fraud during the festive season, and **91%** received suspicious shopping messages
+  ([Business Standard](https://www.business-standard.com/industry/news/diwali-cyber-scams-ai-deepfake-fraud-online-shopping-india-125101000975_1.html)).
+  Police also reported an **86% increase in fake delivery websites** during the festive rush ([Metro India](https://www.metroindia.net/news/articlenews/spike-in-fake-delivery-websites-during-festive-season-33402)).
+- **Electricity-bill scams hit the elderly.** A 68-year-old in Bhopal lost **₹8 lakh** after a caller
+  threatened to cut his power ([Free Press Journal](https://www.freepressjournal.in/bhopal/bhopal-cyber-fraud-surge-elderly-man-loses-8-lakh-in-fake-electricity-scam)).
+  A 66-year-old retired officer in Jalandhar lost **₹1.2 lakh** the same way; the electricity department
+  says it never sends such messages ([The Tribune](https://www.tribuneindia.com/news/jalandhar/sr-citizen-loses-rs-1-2l-in-electricity-bill-scam-427428)).
+
+Pehredaar puts a guard on the line through the season: it hears the scam first, warns your parent in
+their language, and tells you instantly, wherever you are.
+
+**Winter-season scam scripts it is tuned for:** electricity and heating-bill threats, festive parcel and
+customs calls, New Year lottery and gift fees, year-end "KYC expiry" and bank calls, and "wrong transfer"
+refund requests.
+
+## Why this is different
+
+| | Google Scam Detection | Truecaller Family | Airtel network filter | **Pehredaar** |
+|---|---|---|---|---|
+| Works on feature phones | ❌ | ❌ | ⚠️ unclear | ✅ |
+| Understands what the caller says | ✅ | ❌ | ❌ (call patterns only) | ✅ |
+| Alerts the family live | ❌ | ✅ (app only) | ❌ | ✅ |
+| Hindi or English voice warning | ⚠️ Hindi | ❌ | ❌ | ✅ |
 
 ## How it works
 
@@ -28,8 +89,23 @@ the phone network instead of on the handset.
    - **SUSPICIOUS**: the call goes through, but Maa first hears a warning in Hindi.
    - **SCAM**: the call is ended, and the family gets a Telegram alert.
 
-Pehredaar fails safe: if anything goes wrong, the call is treated as SUSPICIOUS, so a genuine caller is
-never cut off.
+**Why two SIMs:** if approved calls were connected back to SIM 1, they would be forwarded to Pehredaar
+again, in a loop. SIM 2 is a private number that only Pehredaar knows, so scammers can't reach it.
+
+## Safety design
+
+- **A call never fails because of the AI.** If Bedrock errors, times out, refuses or returns unusable
+  JSON, the keyword rules decide. If anything else goes wrong, the call is treated as SUSPICIOUS: Maa
+  hears the warning and the call still connects, so a genuine caller is never cut off.
+- **When the AI answers, blocking needs its agreement.** If the AI calls a caller genuine but the rules
+  see a strong scam signal, the call is connected with a warning instead of being blocked. Without the
+  AI, the rules block only on a strong signal plus a second one.
+- **The AI never writes what Maa hears.** The warning and the caller's messages are fixed sentences, so a
+  caller can't talk the model into saying something unsafe. A caller who gives the screener orders is
+  itself a red flag.
+- **Silent callers** get a warning, not a block.
+- **Privacy.** Call transcripts are deleted after 90 days, and both tables are encrypted at rest.
+- **No secrets in code.** The Telegram token lives in SSM Parameter Store and is never logged.
 
 > **Hackathon demo:** Pehredaar's number is a US number on Amazon Connect in `us-east-1`, and the demo
 > calls it directly. An Indian number needs local documents and can take weeks; moving to one is next.
