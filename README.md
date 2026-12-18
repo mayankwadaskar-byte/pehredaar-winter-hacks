@@ -8,7 +8,8 @@ calls come with a spoken warning to the parent, and the family gets a Telegram a
 
 **This winter, keep your parents safe from scam calls.**
 
-**Website:** [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/)
+**Website:** [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/) ·
+**Explainer:** [pehredaar-winter-hacks-zdvo.vercel.app/explainer.html](https://pehredaar-winter-hacks-zdvo.vercel.app/explainer.html)
 
 The warning Maa hears before a suspicious call connects:
 
@@ -135,9 +136,9 @@ status and plan, the deck's "What's next" slide, and the deploy script's default
 | `src/pehredaar/store.py` | DynamoDB family allowlist and call log (transcripts expire after 90 days) |
 | `template.yaml` | AWS SAM template: two Lambdas, two DynamoDB tables, IAM permissions |
 | `scripts/add_contact.py` | Adds a family member to the allowlist |
-| `index.html`, `pehredaar-website.zip` | Copies of the website at the repo root, which Vercel serves |
+| `index.html`, `explainer.html`, `pehredaar-website.zip` | Copies of the website and explainer at the repo root, which Vercel serves |
 | `site/index.html`, `site/deploy.sh` | The project website (built before the hackathon) and a script that deploys it to AWS Amplify |
-| `site/explainer.html` | A one-page explainer of Pehredaar for family and judges (built before the hackathon) |
+| `site/explainer.html` | A one-page explainer of Pehredaar for family and judges (built before the hackathon), live at [/explainer.html](https://pehredaar-winter-hacks-zdvo.vercel.app/explainer.html) |
 | `docs/architecture.md` | How the pieces fit: contact flow, what the bot says, how verdicts are decided, data, alerts |
 | `docs/build-plan.md` | The day-by-day plan for Dec 17–20, with risks and fallbacks |
 | `docs/submission.md` | The hackathon submission writeup |
@@ -194,7 +195,9 @@ and Python.
 ## Website
 
 The website is live at [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/), hosted on Vercel from the
-`index.html` at the root of this repo, a copy of `site/index.html`. Keep the two the same when you edit it.
+`index.html` at the root of this repo, a copy of `site/index.html`. The explainer is live at
+[/explainer.html](https://pehredaar-winter-hacks-zdvo.vercel.app/explainer.html), from the root `explainer.html`, a copy of `site/explainer.html`. Keep each pair
+the same when you edit them.
 
 `site/index.html` is a single page with no build step. To put it on AWS Amplify Hosting, either zip
 `index.html` and drag it into **Amplify → Create new app → Deploy without Git**, or run this from a
