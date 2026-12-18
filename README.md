@@ -51,6 +51,7 @@ written from scratch during Winter Hacks.
 | `src/pehredaar/store.py` | DynamoDB family allowlist and call log (transcripts expire after 90 days) |
 | `template.yaml` | AWS SAM template: two Lambdas, two DynamoDB tables, IAM permissions |
 | `scripts/add_contact.py` | Adds a family member to the allowlist |
+| `docs/architecture.md` | How the pieces fit: contact flow, what the bot says, how verdicts are decided, data, alerts |
 | `docs/setup.md` | Console steps for the Lex V2 bot and the Amazon Connect contact flow |
 
 ## Deploy
