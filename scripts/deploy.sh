@@ -29,9 +29,9 @@ fail() { printf '   \033[31m✗ %s\033[0m\n' "$1" >&2; exit 1; }
 cd "$(dirname "$0")/.."
 
 step "1/5 AWS account"
-ACCOUNT=$(aws sts get-caller-identity --query Account --output text) || fail "AWS isn't signed in. Run this in AWS CloudShell."
+ACCOUNT=$(aws sts get-caller-identity --query Account --output text) || fail "AWS isn't signed in. On your own computer, run: aws login --region us-east-1   (or use AWS CloudShell)."
 ok "account $ACCOUNT, region $REGION"
-command -v sam >/dev/null || fail "SAM CLI not found. AWS CloudShell has it; run this there."
+command -v sam >/dev/null || fail "SAM CLI not found. On a Mac: brew install aws-sam-cli   (AWS CloudShell already has it)."
 
 step "2/5 Bedrock model ($MODEL_ID)"
 if ANSWER=$(aws bedrock-runtime converse --region "$REGION" --model-id "$MODEL_ID" \
