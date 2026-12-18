@@ -17,6 +17,7 @@
 set -euo pipefail
 
 REGION=us-east-1
+export AWS_REGION=$REGION AWS_DEFAULT_REGION=$REGION
 STACK=pehredaar
 MODEL_ID="${MODEL_ID:-us.amazon.nova-lite-v1:0}"
 PARENT_NAME="${PARENT_NAME:-Maa}"
