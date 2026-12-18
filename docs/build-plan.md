@@ -1,7 +1,9 @@
 # Build plan (Winter Hacks, Dec 17–20)
 
-> **Status, Dec 18:** the code in this repo is written and its tests pass, but nothing is deployed to AWS
-> yet. Boxes are ticked only once a step works on AWS.
+> **Status, Dec 18:** the code in this repo is written and its tests pass (75), but nothing is deployed to
+> AWS yet. The website is live at [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/),
+> with the explainer at [/explainer.html](https://pehredaar-winter-hacks-zdvo.vercel.app/explainer.html).
+> Boxes are ticked only once a step works for real.
 
 ## Before Dec 17: setup only
 Check the rules on what may be prepared before the start.
@@ -46,6 +48,7 @@ Check the rules on what may be prepared before the start.
 - [ ] Check the Hindi warning is loud and clear on speaker in the demo room or recording
 - [ ] 3-minute video: problem, live demo, architecture, what's different
 - [ ] README with architecture diagram and comparison table
+- [x] Website live on Vercel: [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/), with the explainer at [/explainer.html](https://pehredaar-winter-hacks-zdvo.vercel.app/explainer.html), linked from the README, writeup, deck and demo script
 - [ ] Submit by the evening, not at 11:59 PM
 
 ## Risks and fallbacks
