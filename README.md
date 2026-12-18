@@ -53,6 +53,7 @@ written from scratch during Winter Hacks.
 | `scripts/add_contact.py` | Adds a family member to the allowlist |
 | `docs/architecture.md` | How the pieces fit: contact flow, what the bot says, how verdicts are decided, data, alerts |
 | `docs/build-plan.md` | The day-by-day plan for Dec 17–20, with risks and fallbacks |
+| `docs/demo-script.md` | The 3-minute demo: the Bhopal opener, three live calls, and the close |
 | `docs/setup.md` | Console steps for the Lex V2 bot and the Amazon Connect contact flow |
 
 ## Deploy

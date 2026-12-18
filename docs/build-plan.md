@@ -42,7 +42,7 @@ Check the rules on what may be prepared before the start.
 - [ ] Stretch: keep listening after connecting; alert if the caller asks for an OTP mid-call
 
 ## Day 4 (Sun): make it presentable
-- [ ] Rehearse the demo from the demo script: open with the Bhopal case, dial Pehredaar's US number and re-enact the call → blocked → Telegram alert; say once that in real use Maa's SIM forwards to it
+- [ ] Rehearse the demo in [demo-script.md](demo-script.md): open with the Bhopal case, dial Pehredaar's US number and re-enact the call → blocked → Telegram alert; say once that in real use Maa's SIM forwards to it
 - [ ] Check the Hindi warning is loud and clear on speaker in the demo room or recording
 - [ ] 3-minute video: problem, live demo, architecture, what's different
 - [ ] README with architecture diagram and comparison table
