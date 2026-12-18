@@ -39,8 +39,9 @@ never cut off.
 The idea, research and architecture were planned before the hackathon. The call-screening code
 (`src/`, `tests/`, `template.yaml`, `scripts/`) was written from scratch during Winter Hacks.
 
-The project website, the explainer page (`site/`) and the pitch deck (`docs/pitch-deck.pdf`) are the
-exception: all three were made on Dec 8, before the hackathon, and added here on Dec 18. During the
+The project website, the explainer page (`site/`), the pitch deck (`docs/pitch-deck.pdf`) and a first
+draft of the submission writeup (`docs/submission.md`) are the exception: all were made on Dec 8, before
+the hackathon, and added here on Dec 18. During the
 hackathon they only got small updates: the US-number demo note, the link to this repo, the explainer's
 status and plan, the deck's "What's next" slide, and the deploy script's default region.
 
@@ -60,6 +61,7 @@ status and plan, the deck's "What's next" slide, and the deploy script's default
 | `site/explainer.html` | A one-page explainer of Pehredaar for family and judges (built before the hackathon) |
 | `docs/architecture.md` | How the pieces fit: contact flow, what the bot says, how verdicts are decided, data, alerts |
 | `docs/build-plan.md` | The day-by-day plan for Dec 17–20, with risks and fallbacks |
+| `docs/submission.md` | The hackathon submission writeup |
 | `docs/pitch-deck.pdf` | The 13-slide pitch deck (made before the hackathon) |
 | `docs/demo-script.md` | The 3-minute demo: the Bhopal opener, three live calls, and the close |
 | `docs/setup.md` | Console steps for the Lex V2 bot and the Amazon Connect contact flow |
