@@ -12,7 +12,8 @@
 #   5. sends a scam line and a genuine line to the judge and shows what it decided.
 # Running it again is safe: it reuses the saved token and updates the stack.
 #
-# Optional settings:  MODEL_ID=...  TELEGRAM_CHAT_ID=...  PARENT_NAME=...  bash scripts/deploy.sh
+# Optional settings:  SKIP_BEDROCK_CHECK=1 (deploy even if Bedrock isn't answering yet)
+#                     MODEL_ID=...  TELEGRAM_CHAT_ID=...  PARENT_NAME=...  bash scripts/deploy.sh
 
 set -euo pipefail
 
@@ -39,8 +40,14 @@ if ANSWER=$(aws bedrock-runtime converse --region "$REGION" --model-id "$MODEL_I
       --messages '[{"role":"user","content":[{"text":"Reply with one word: ready"}]}]' \
       --query 'output.message.content[0].text' --output text 2>&1); then
   ok "the model answered: $ANSWER"
+elif [ -n "${SKIP_BEDROCK_CHECK:-}" ]; then
+  echo "$ANSWER" | head -3 >&2
+  echo "   ! Bedrock didn't answer; going on anyway (SKIP_BEDROCK_CHECK). Until it does, the keyword rules decide."
 else
   echo "$ANSWER" >&2
+  if echo "$ANSWER" | grep -qi "verif"; then
+    fail "AWS is still verifying your account. Wait, then run this again; or run SKIP_BEDROCK_CHECK=1 bash scripts/deploy.sh to deploy the rest now."
+  fi
   fail "Bedrock didn't answer. Open Amazon Bedrock > Model access in us-east-1, enable the model, wait a minute and run this again."
 fi
 
