@@ -116,6 +116,14 @@ the red flags and the AI's summary. The bot token is stored in SSM Parameter Sto
 `/pehredaar/telegram-bot-token` and read once per Lambda container. Sending gives up after 3 seconds,
 never raises, and never logs the request URL, because it contains the token.
 
+## Website
+
+The project website, [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/),
+and the explainer, [/explainer.html](https://pehredaar-winter-hacks-zdvo.vercel.app/explainer.html), are static
+pages hosted on Vercel from the `index.html` and `explainer.html` at the repo root (copies of the files in
+`site/`). They aren't part of the call path: Maa never sees a screen, and the screening runs entirely on
+AWS. The website's family login is a demo with sample data; nothing on it connects to the tables above.
+
 ## To verify on Day 0
 
 - Model access in your Bedrock region, and the IAM actions the first call needs.
