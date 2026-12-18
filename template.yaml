@@ -1,0 +1,137 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Transform: AWS::Serverless-2016-10-31
+Description: Pehredaar - an AI call screener for parents' keypad phones (Amazon Connect, Lex V2, Bedrock)
+
+Parameters:
+  ParentName:
+    Type: String
+    Default: Maa
+    Description: What the family calls the parent. Used in the Telegram alerts.
+  ParentLanguage:
+    Type: String
+    Default: hi
+    AllowedValues: [hi, en]
+    Description: Language of the warning the parent hears before a suspicious call.
+  TelegramChatId:
+    Type: String
+    Description: Telegram chat or group ID that gets the alerts (a group's ID starts with -).
+  BedrockModelId:
+    Type: String
+    Description: Bedrock model or inference profile ID for the scam judge. It must support the Converse API.
+  BedrockRegion:
+    Type: String
+    Default: us-east-1
+  CallLogDays:
+    Type: Number
+    Default: 90
+    Description: Days to keep call transcripts before DynamoDB deletes them.
+
+Globals:
+  Function:
+    Runtime: python3.12
+    Architectures: [arm64]
+    CodeUri: src/
+    MemorySize: 256
+    Environment:
+      Variables:
+        CONTACTS_TABLE: !Ref ContactsTable
+        CALLS_TABLE: !Ref CallsTable
+
+Resources:
+  ContactsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: phone
+          AttributeType: S
+      KeySchema:
+        - AttributeName: phone
+          KeyType: HASH
+      SSESpecification:
+        SSEEnabled: true
+
+  CallsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      BillingMode: PAY_PER_REQUEST
+      AttributeDefinitions:
+        - AttributeName: contact_id
+          AttributeType: S
+        - AttributeName: ts
+          AttributeType: S
+      KeySchema:
+        - AttributeName: contact_id
+          KeyType: HASH
+        - AttributeName: ts
+          KeyType: RANGE
+      TimeToLiveSpecification:
+        AttributeName: expires_at
+        Enabled: true
+      SSESpecification:
+        SSEEnabled: true
+
+  AllowlistFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Amazon Connect asks this whether the caller is family
+      Handler: pehredaar.handlers.allowlist.handler
+      Timeout: 5
+      Policies:
+        - DynamoDBReadPolicy:
+            TableName: !Ref ContactsTable
+
+  AllowlistInvokedByConnect:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref AllowlistFunction
+      Action: lambda:InvokeFunction
+      Principal: connect.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+
+  ScreenFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Description: Lex V2 code hook that judges an unknown caller
+      Handler: pehredaar.handlers.screen.handler
+      Timeout: 20
+      Environment:
+        Variables:
+          PARENT_NAME: !Ref ParentName
+          PARENT_LANGUAGE: !Ref ParentLanguage
+          TELEGRAM_CHAT_ID: !Ref TelegramChatId
+          TELEGRAM_TOKEN_PARAM: /pehredaar/telegram-bot-token
+          BEDROCK_MODEL_ID: !Ref BedrockModelId
+          BEDROCK_REGION: !Ref BedrockRegion
+          CALL_LOG_DAYS: !Ref CallLogDays
+      Policies:
+        - DynamoDBWritePolicy:
+            TableName: !Ref CallsTable
+        - SSMParameterReadPolicy:
+            ParameterName: pehredaar/telegram-bot-token
+        - Statement:
+            - Effect: Allow
+              Action: bedrock:InvokeModel
+              Resource:
+                - arn:aws:bedrock:*::foundation-model/*
+                - !Sub arn:aws:bedrock:*:${AWS::AccountId}:inference-profile/*
+
+  ScreenInvokedByLex:
+    Type: AWS::Lambda::Permission
+    Properties:
+      FunctionName: !Ref ScreenFunction
+      Action: lambda:InvokeFunction
+      Principal: lexv2.amazonaws.com
+      SourceAccount: !Ref AWS::AccountId
+
+Outputs:
+  AllowlistFunctionArn:
+    Description: Add this function to your Connect instance and call it from the contact flow
+    Value: !GetAtt AllowlistFunction.Arn
+  ScreenFunctionArn:
+    Description: Set this as the Lex V2 bot alias's code hook
+    Value: !GetAtt ScreenFunction.Arn
+  ContactsTableName:
+    Value: !Ref ContactsTable
+  CallsTableName:
+    Value: !Ref CallsTable

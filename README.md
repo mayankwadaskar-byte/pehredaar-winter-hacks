@@ -38,3 +38,72 @@ never cut off.
 
 The idea, research and architecture were planned before the hackathon. The code in this repo was
 written from scratch during Winter Hacks.
+
+## What's in the repo
+
+| Path | What it does |
+|---|---|
+| `src/pehredaar/handlers/allowlist.py` | Lambda that Amazon Connect calls first: is the caller family? |
+| `src/pehredaar/handlers/screen.py` | Lambda code hook for the Lex V2 bot: judges the caller, logs the call, alerts the family |
+| `src/pehredaar/judge.py`, `prompt.py` | The AI judge on Amazon Bedrock (Converse API), with a fixed system prompt |
+| `src/pehredaar/scam_rules.py` | Keyword rules for Indian scam scripts in Hindi, Hinglish and English; the safety net |
+| `src/pehredaar/alerts.py` | Telegram alerts to the family |
+| `src/pehredaar/store.py` | DynamoDB family allowlist and call log (transcripts expire after 90 days) |
+| `template.yaml` | AWS SAM template: two Lambdas, two DynamoDB tables, IAM permissions |
+| `scripts/add_contact.py` | Adds a family member to the allowlist |
+| `docs/setup.md` | Console steps for the Lex V2 bot and the Amazon Connect contact flow |
+
+## Deploy
+
+Everything runs in one region, `us-east-1`, because Amazon Connect, the Lex V2 bot and the Lambdas must
+share it. The easiest place to run these commands is AWS CloudShell, which already has the AWS CLI, SAM
+and Python.
+
+1. **Pick a Bedrock model.** In the Bedrock console, open the model catalogue and choose a fast model that
+   supports the Converse API. Copy its model ID, or its inference profile ID (starting with `us.`) if the
+   console shows one.
+2. **Make a Telegram bot.** Message `@BotFather` on Telegram, send `/newbot` and keep the token it gives
+   you secret. Add the bot to a family group, send a message there, then open
+   `https://api.telegram.org/bot<token>/getUpdates` and copy the group's `chat.id` (it starts with `-`).
+3. **Save the token in SSM Parameter Store.** This asks for the token without showing it on screen:
+
+   ```bash
+   read -rs TOKEN && aws ssm put-parameter --region us-east-1 --name /pehredaar/telegram-bot-token --type SecureString --value "$TOKEN"
+   ```
+
+4. **Deploy.**
+
+   ```bash
+   git clone https://github.com/mayankwadaskar-byte/pehredaar-winter-hacks && cd pehredaar-winter-hacks
+   sam deploy --guided --stack-name pehredaar --region us-east-1 --capabilities CAPABILITY_IAM
+   ```
+
+   Give it `TelegramChatId` and `BedrockModelId`; the other settings have defaults. `sam build` isn't
+   needed: the code has no dependencies beyond boto3, which the Lambda runtime includes.
+
+5. **Test the judge without a phone.** This sends the electricity-bill scam line straight to the Lambda:
+
+   ```bash
+   FN=$(aws cloudformation describe-stacks --region us-east-1 --stack-name pehredaar --query "Stacks[0].Outputs[?OutputKey=='ScreenFunctionArn'].OutputValue" --output text)
+   aws lambda invoke --region us-east-1 --function-name "$FN" --cli-binary-format raw-in-base64-out --payload '{"inputTranscript":"Main bijli vibhag se bol raha hoon. Aaj raat bijli kat jayegi, abhi payment kar dijiye.","sessionState":{"sessionAttributes":{"caller":"+15550100"},"intent":{"name":"ScreenCall"}}}' out.json && cat out.json
+   ```
+
+   `out.json` should show `"verdict": "SCAM"`, the family group should get a Telegram alert, and the Calls
+   table should have a new row.
+
+6. **Add family numbers** to the allowlist:
+
+   ```bash
+   python3 scripts/add_contact.py "+91 98765 43210" Rahul
+   ```
+
+7. **Build the Lex V2 bot and the Amazon Connect contact flow** by following [docs/setup.md](docs/setup.md).
+
+## Tests
+
+```bash
+pip install pytest
+pytest -q
+```
+
+The tests need no AWS account: Bedrock, DynamoDB, SSM and Telegram are replaced with fakes.
