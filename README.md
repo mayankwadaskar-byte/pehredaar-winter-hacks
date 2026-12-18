@@ -39,9 +39,10 @@ never cut off.
 The idea, research and architecture were planned before the hackathon. The call-screening code
 (`src/`, `tests/`, `template.yaml`, `scripts/`) was written from scratch during Winter Hacks.
 
-The project website in `site/` is the exception: it was built on Dec 8, before the hackathon, and added
-here on Dec 18. During the hackathon only small edits were made to it: a note that the demo uses a US
-number, the link to this repo, and the deploy script's default region.
+The project website and the explainer page in `site/` are the exception: both were built on Dec 8,
+before the hackathon, and added here on Dec 18. During the hackathon they only got small updates: the
+US-number demo note, the link to this repo, the explainer's status and plan, and the deploy script's
+default region.
 
 ## What's in the repo
 
@@ -56,6 +57,7 @@ number, the link to this repo, and the deploy script's default region.
 | `template.yaml` | AWS SAM template: two Lambdas, two DynamoDB tables, IAM permissions |
 | `scripts/add_contact.py` | Adds a family member to the allowlist |
 | `site/index.html`, `site/deploy.sh` | The project website (built before the hackathon) and a script that deploys it to AWS Amplify |
+| `site/explainer.html` | A one-page explainer of Pehredaar for family and judges (built before the hackathon) |
 | `docs/architecture.md` | How the pieces fit: contact flow, what the bot says, how verdicts are decided, data, alerts |
 | `docs/build-plan.md` | The day-by-day plan for Dec 17–20, with risks and fallbacks |
 | `docs/demo-script.md` | The 3-minute demo: the Bhopal opener, three live calls, and the close |
