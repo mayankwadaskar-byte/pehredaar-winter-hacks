@@ -84,6 +84,19 @@ Test it with one call before relying on it. If Maa doesn't hear the warning, the
 Connect agent with a desk phone set to SIM 2, send suspicious calls to her through a queue, and play the
 warning as that agent's whisper, which Connect supports.
 
+## The website
+
+The website is already live at [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/), with the explainer at
+[/explainer.html](https://pehredaar-winter-hacks-zdvo.vercel.app/explainer.html). It needs no AWS setup: Vercel deploys it from this repo on every
+push to `main`.
+
+To change it, edit `site/index.html` or `site/explainer.html`, copy the file to the repo root (Vercel
+serves the root copies), and push:
+
+```bash
+cp site/index.html site/explainer.html . && git add index.html explainer.html site && git commit -m "Update the website" && git push
+```
+
 ## Checks before the demo
 
 - [ ] One transfer to a +91 number goes through. If Connect refuses India, ask AWS Support to enable it.
@@ -91,3 +104,4 @@ warning as that agent's whisper, which Connect supports.
       genuine (connected, no alert).
 - [ ] A family number on the allowlist rings straight through.
 - [ ] Each call has a row in the Calls DynamoDB table.
+- [ ] The [website](https://pehredaar-winter-hacks-zdvo.vercel.app/) and the [explainer](https://pehredaar-winter-hacks-zdvo.vercel.app/explainer.html) load, and their links work.
