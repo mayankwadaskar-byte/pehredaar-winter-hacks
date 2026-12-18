@@ -100,6 +100,10 @@ On screen: the headline, then a basic feature phone.
 - The comparison table: the only one that works on a feature phone and alerts the family live.
 - Close: **"The man in Bhopal didn't need a new phone. He needed someone to pick up first.
   This winter, Pehredaar picks up first."**
+- Last screen: the three links, as on the deck's closing slide:
+  - Website: [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/)
+  - Explainer: [pehredaar-winter-hacks-zdvo.vercel.app/explainer.html](https://pehredaar-winter-hacks-zdvo.vercel.app/explainer.html)
+  - Code: [github.com/mayankwadaskar-byte/pehredaar-winter-hacks](https://github.com/mayankwadaskar-byte/pehredaar-winter-hacks)
 
 ## Rehearsal checklist
 
