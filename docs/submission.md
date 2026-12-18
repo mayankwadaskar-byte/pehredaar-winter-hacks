@@ -118,7 +118,7 @@ Existing scam-call tools assume a smartphone and a parent who reads the screen. 
 - Scam scripts correctly blocked or warned: \[x of y\]
 - Genuine calls let through: \[x of y\]
 - Typical time from caller's answer to verdict: \[seconds\]
-- Automated tests passing: 59, run on every push with GitHub Actions
+- Automated tests passing: 75, run on every push with GitHub Actions
 
 **Challenges**
 
