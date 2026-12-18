@@ -36,8 +36,12 @@ never cut off.
 
 ## About this repo
 
-The idea, research and architecture were planned before the hackathon. The code in this repo was
-written from scratch during Winter Hacks.
+The idea, research and architecture were planned before the hackathon. The call-screening code
+(`src/`, `tests/`, `template.yaml`, `scripts/`) was written from scratch during Winter Hacks.
+
+The project website in `site/` is the exception: it was built on Dec 8, before the hackathon, and added
+here on Dec 18. During the hackathon only small edits were made to it: a note that the demo uses a US
+number, the link to this repo, and the deploy script's default region.
 
 ## What's in the repo
 
@@ -51,6 +55,7 @@ written from scratch during Winter Hacks.
 | `src/pehredaar/store.py` | DynamoDB family allowlist and call log (transcripts expire after 90 days) |
 | `template.yaml` | AWS SAM template: two Lambdas, two DynamoDB tables, IAM permissions |
 | `scripts/add_contact.py` | Adds a family member to the allowlist |
+| `site/index.html`, `site/deploy.sh` | The project website (built before the hackathon) and a script that deploys it to AWS Amplify |
 | `docs/architecture.md` | How the pieces fit: contact flow, what the bot says, how verdicts are decided, data, alerts |
 | `docs/build-plan.md` | The day-by-day plan for Dec 17–20, with risks and fallbacks |
 | `docs/demo-script.md` | The 3-minute demo: the Bhopal opener, three live calls, and the close |
@@ -101,6 +106,16 @@ and Python.
    ```
 
 7. **Build the Lex V2 bot and the Amazon Connect contact flow** by following [docs/setup.md](docs/setup.md).
+
+## Website
+
+`site/index.html` is a single page with no build step. To put it on AWS Amplify Hosting, either zip
+`index.html` and drag it into **Amplify → Create new app → Deploy without Git**, or run this from a
+terminal signed in to AWS:
+
+```bash
+bash site/deploy.sh
+```
 
 ## Tests
 

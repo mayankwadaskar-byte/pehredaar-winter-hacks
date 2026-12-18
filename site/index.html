@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pehredaar</title>
+<meta name="claude:search" content="Project website for Pehredaar, an AI call screener that answers calls to an elderly parent's basic feature phone, judges whether the caller is a scammer and warns the parent in Hindi or blocks the call. An animated feature phone plays three example calls under falling snow, followed by the call flow on AWS, winter scam statistics, a comparison table and a demo family login with an animated watchman character. A product landing page.">
+<meta name="description" content="Pehredaar answers calls to your parent's feature phone first, and stops scammers before they reach them.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm, protective product page for families; lively but never alarming
+   IDEA a winter night in an Indian home: the keypad phone on the shelf and a watchman (pehredaar) standing guard over it
+   PICTURE a live feature phone that plays three real-style calls, caller on one side and the family alert on the other, under falling snow
+   COLOUR shawl plum ground, phone-screen green #c8e07a, chilli red for scams, turmeric for warnings, warm white below
+   TYPE Baloo 2 display (Indian lettering, Devanagari) + Hind text
+   LAYOUT title across the top, the call scene in a full-width row beneath; on a phone the scene stacks caller, phone, alert */
+:root{color-scheme:light dark;--bg:light-dark(#fffdf8,#150b18);--ink:light-dark(#241326,#f3ebf3);--soft:light-dark(#6b5770,#bba9bf);--line:light-dark(#e8dde6,#3a2840);--panel:light-dark(#f7f0f5,#21132a);--card:light-dark(#fff,#1b0f20);--plum:#2b1530;--plum2:#41214a;--lcd:#c8e07a;--lcdink:#1f2a10;--red:light-dark(#c4302b,#ff6b5e);--amber:light-dark(#a86400,#ffb547);--green:light-dark(#2f7d32,#7ccf6b);--ease:cubic-bezier(.2,.8,.2,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Hind,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px);margin-bottom:14px}
+h3{font-size:22px;margin-bottom:6px}
+p{margin:0 0 12px}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(48px,7vw,100px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.lede{font-size:19px;color:var(--soft);max-width:62ch}
+:focus-visible{outline:3px solid var(--lcd);outline-offset:3px}
+/* progress + nav */
+#progress{position:fixed;top:0;left:0;height:3px;width:100%;background:var(--lcd);transform-origin:0 50%;transform:scaleX(0);z-index:60}
+nav{position:fixed;top:0;left:0;right:0;z-index:50;transition:background .3s,box-shadow .3s}
+nav.solid{background:color-mix(in srgb,var(--plum) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 6px 24px -12px #000}
+nav .in{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:14px max(5vw,16px);max-width:1240px;margin:0 auto}
+nav .brand{font:800 24px "Baloo 2",sans-serif;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:10px;color:#fff}
+nav a{text-decoration:none;color:#e6d4e6;font-size:15px;padding:8px 0;position:relative}
+nav a:not(.brand)::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--lcd);transform:scaleX(0);transition:transform .25s var(--ease)}
+nav a:hover::after,nav a:focus-visible::after{transform:scaleX(1)}
+.login-btn{min-height:40px;padding:0 18px;border-radius:999px;border:1.5px solid var(--lcd);background:transparent;color:var(--lcd);font-weight:600;font-size:15px;transition:background .2s,color .2s}
+.login-btn:hover{background:var(--lcd);color:var(--lcdink)}
+.shield{width:28px;height:32px}
+/* hero */
+.hero{position:relative;background:radial-gradient(120% 90% at 50% 0%,var(--plum2),var(--plum) 70%);color:#f6ecf5;overflow:hidden;padding-top:72px}
+#snow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero .band{position:relative;padding-top:clamp(28px,5vw,64px)}
+.hero h1{font-size:clamp(40px,6.4vw,72px);max-width:15ch;color:#fff}
+.hero h1 span{display:inline-block;animation:rise .8s var(--ease) both}
+.hero h1 span:nth-child(2){animation-delay:.08s}.hero h1 span:nth-child(3){animation-delay:.16s}.hero h1 span:nth-child(4){animation-delay:.24s}.hero h1 span:nth-child(5){animation-delay:.32s}.hero h1 span:nth-child(6){animation-delay:.4s}.hero h1 span:nth-child(7){animation-delay:.48s}.hero h1 span:nth-child(8){animation-delay:.56s}
+.hero h1 em{font-style:normal;color:var(--lcd)}
+@keyframes rise{from{opacity:0;transform:translateY(.5em)}to{opacity:1;transform:none}}
+.hero .lede{color:#dcc8dc;margin-top:18px;animation:rise .8s .5s var(--ease) both}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero .cta{animation:rise .8s .65s var(--ease) both}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border-radius:999px;font-weight:600;text-decoration:none;font-size:16px;border:0;position:relative;overflow:hidden;transition:transform .2s var(--ease),box-shadow .2s}
+.btn.main{background:var(--lcd);color:var(--lcdink);box-shadow:0 8px 24px -10px var(--lcd)}
+.btn.main::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#fff8,transparent);transform:skewX(-20deg);transition:left .6s}
+.btn.main:hover::after{left:120%}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{border:1.5px solid #8c6a92;color:#fff;background:transparent}
+.btn.dark{background:var(--plum2);color:#fff}
+/* scene */
+.scene{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(16px,3vw,44px);margin-top:clamp(36px,5vw,60px)}
+.bubble,.alert{border-radius:20px;padding:18px 20px;min-height:150px;transition:opacity .45s,transform .45s var(--ease)}
+.bubble{background:#4a2852;border-bottom-left-radius:6px;box-shadow:0 10px 0 -4px #1d0d21}
+.bubble small,.alert small{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#cdb3cf;margin-bottom:6px}
+.bubble .said{font-size:17px;color:#fff;min-height:3.2em}
+.bubble .said::after{content:"";display:inline-block;width:2px;height:1em;background:var(--lcd);margin-left:2px;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+.bubble.done .said::after{display:none}
+@keyframes blink{50%{opacity:0}}
+.bubble .en{display:block;font-size:14px;color:#cdb3cf;margin-top:8px;transition:opacity .4s}
+.alert{background:#f8f3f8;color:#241326;border-bottom-right-radius:6px;box-shadow:0 10px 0 -4px #1d0d21;opacity:0;transform:translateX(24px) scale(.96)}
+.alert.show{opacity:1;transform:none}
+.alert small{color:#6b5770}
+.alert b{color:var(--vc,#c4302b)}
+.step-note{color:#b493b9;font-size:14px;text-align:center;margin-top:10px;min-height:1.6em}
+.phone-wrap{position:relative;display:grid;place-items:center}
+.phone{width:206px;background:linear-gradient(160deg,#55555d,#1e1e23);border-radius:36px 36px 46px 46px;padding:24px 18px 26px;box-shadow:inset 0 2px 0 #7d7d86,inset 0 -3px 0 #111,0 30px 40px -22px #000;position:relative}
+.phone::before{content:"";position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:#111}
+.phone.ringing{animation:buzz .5s linear infinite}
+@keyframes buzz{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg) translateX(-1px)}75%{transform:rotate(3deg) translateX(1px)}}
+.lcd{background:linear-gradient(180deg,#dcef98,var(--lcd));color:var(--lcdink);border-radius:9px;padding:12px;height:164px;box-shadow:inset 0 0 0 3px #10140a,inset 0 8px 18px -10px #0006;font-size:14px;line-height:1.35;position:relative;overflow:hidden}
+.lcd .bar{display:flex;justify-content:space-between;font-size:11px;opacity:.75;margin-bottom:8px}
+.lcd .hi{font:700 20px/1.2 "Baloo 2",sans-serif;margin:6px 0 2px}
+.lcd .tag{display:inline-block;background:var(--lcdink);color:var(--lcd);border-radius:4px;padding:1px 8px;font-weight:600;font-size:13px;margin-top:6px}
+.lcd .stamp{animation:stamp .45s var(--ease) both}
+@keyframes stamp{from{opacity:0;transform:scale(1.6) rotate(-6deg)}to{opacity:1;transform:none}}
+.wave{display:flex;gap:3px;align-items:center;height:28px;margin-top:8px}
+.wave i{width:5px;border-radius:3px;background:var(--lcdink);height:30%;animation:wave .9s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.4s}.wave i:nth-child(6){animation-delay:.5s}.wave i:nth-child(7){animation-delay:.6s}
+@keyframes wave{0%,100%{height:20%}50%{height:100%}}
+.dots::after{content:"";animation:dots 1.2s steps(4) infinite}
+@keyframes dots{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.keys{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:16px}
+.keys span{height:20px;border-radius:9px;background:linear-gradient(#61616a,#38383e);box-shadow:inset 0 1px 0 #8a8a92}
+.keys span:nth-child(-n+3){height:14px;border-radius:6px}
+.halo{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,var(--vc,#c8e07a) 0%,transparent 65%);opacity:.0;transition:opacity .6s,background .6s;filter:blur(8px)}
+.halo.on{opacity:.35}
+.ring{position:absolute;inset:-14px;border:2px solid var(--vc,var(--lcd));border-radius:48px 48px 58px 58px;opacity:0}
+.ringing~.ring,.phone-wrap.listen .ring{animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{opacity:.8;transform:scale(.97)}100%{opacity:0;transform:scale(1.1)}}
+.picker{display:flex;justify-content:center;gap:8px;margin-top:28px;flex-wrap:wrap}
+.picker button{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid #6e4d76;background:transparent;color:#e6d4e6;font-size:14px;display:flex;align-items:center;gap:8px;transition:background .2s,border-color .2s}
+.picker button::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+.picker button[aria-pressed=true]{background:#ffffff18;border-color:#fff;color:#fff}
+.note{font-size:13px;color:#b49ab7;margin-top:16px;text-align:center}
+.hill{display:block;width:100%;height:70px;margin-top:20px}
+/* reveal */
+.js .rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.js .rv.in{opacity:1;transform:none}
+.js .rv.d1{transition-delay:.1s}.js .rv.d2{transition-delay:.2s}.js .rv.d3{transition-delay:.3s}.js .rv.d4{transition-delay:.4s}.js .rv.d5{transition-delay:.5s}
+/* warning band */
+.warn{background:var(--lcd);color:var(--lcdink)}
+.warn .wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px;align-items:center}
+.warn h2{font:600 18px Hind,sans-serif;margin-bottom:10px}
+.warn blockquote{margin:0;font:700 clamp(26px,3.6vw,42px)/1.25 "Baloo 2",sans-serif}
+.listen{margin-top:8px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.listen .btn{background:var(--lcdink);color:var(--lcd)}
+.speakwave{display:flex;gap:3px;height:26px;align-items:center}
+.speakwave i{width:4px;height:20%;border-radius:2px;background:var(--lcdink)}
+.speaking .speakwave i{animation:wave .8s ease-in-out infinite}
+.speakwave i:nth-child(2n){animation-delay:.15s}.speakwave i:nth-child(3n){animation-delay:.3s}
+.warn small{font-size:13px;opacity:.75}
+/* how */
+.route{list-style:none;padding:0;margin:36px 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.route li{position:relative;padding:58px 18px 0 0}
+.route li::before{content:"";position:absolute;left:0;right:0;top:20px;height:4px;background:var(--line)}
+.route li:last-child::before{right:auto;width:40%}
+.route .dot{position:absolute;left:0;top:8px;width:28px;height:28px;border-radius:50%;background:var(--bg);border:4px solid var(--plum2);display:grid;place-items:center;font:800 13px "Baloo 2",sans-serif;color:var(--ink);z-index:1}
+.route.on .dot{animation:lit 5s infinite}
+.route li:nth-child(2) .dot{animation-delay:1s}.route li:nth-child(3) .dot{animation-delay:2s}.route li:nth-child(4) .dot{animation-delay:3s}.route li:nth-child(5) .dot{animation-delay:4s}
+@keyframes lit{0%{background:var(--lcd);color:var(--lcdink);box-shadow:0 0 0 8px color-mix(in srgb,var(--lcd) 40%,transparent);transform:scale(1.15)}20%,100%{background:var(--bg);box-shadow:0 0 0 0 transparent;transform:none}}
+.route .fill{position:absolute;left:0;top:20px;height:4px;width:0;background:var(--lcd)}
+.route.on li .fill{animation:fill 5s linear infinite}
+.route li:nth-child(2) .fill{animation-delay:1s}.route li:nth-child(3) .fill{animation-delay:2s}.route li:nth-child(4) .fill{animation-delay:3s}.route li:nth-child(5) .fill{display:none}
+@keyframes fill{0%{width:0;opacity:1}20%{width:100%;opacity:1}30%,100%{width:100%;opacity:0}}
+.route b{display:block;font:700 19px "Baloo 2",sans-serif}
+.route p{font-size:15px;color:var(--soft);margin-top:4px}
+.verdicts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:44px}
+.v{border-radius:18px;padding:24px;background:var(--panel);border-top:6px solid var(--c);transition:transform .3s var(--ease),box-shadow .3s}
+.v:hover{transform:translateY(-6px);box-shadow:0 18px 30px -18px color-mix(in srgb,var(--c) 70%,transparent)}
+.v h3{color:var(--c)}
+.v p{font-size:15px;margin:0}
+.twosim{margin-top:28px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px;align-items:center;padding:22px;border:1.5px dashed var(--line);border-radius:18px}
+.twosim svg{width:150px;height:auto}
+.twosim .flow{stroke-dasharray:6 6;animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-12}}
+/* winter */
+.winter{background:var(--panel)}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,4vw,64px)}
+.reasons{list-style:none;padding:0;margin:0}
+.reasons li{padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px}
+.reasons svg{width:36px;height:36px}
+.reasons b{display:block}
+.stats{display:grid;gap:14px}
+.stat{background:var(--card);border-radius:16px;padding:20px 22px;transition:transform .3s var(--ease)}
+.stat:hover{transform:translateX(6px)}
+.stat strong{display:block;font:800 clamp(30px,3.6vw,42px)/1.1 "Baloo 2",sans-serif;color:var(--red);white-space:nowrap;font-variant-numeric:tabular-nums}
+.stat p{font-size:15px;margin:6px 0 0}
+.stat a{font-size:13px;color:var(--soft)}
+/* compare */
+.tbl{overflow-x:auto;margin-top:24px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:14px;color:var(--soft)}
+td:last-child,th:last-child{background:color-mix(in srgb,var(--lcd) 30%,transparent);font-weight:600}
+tbody tr{transition:background .2s}
+tbody tr:hover{background:var(--panel)}
+.y{color:var(--green);font-weight:600}.n{color:var(--red)}.m{color:var(--amber)}
+.small{font-size:13px;color:var(--soft);margin-top:10px}
+/* aws */
+.aws{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:26px}
+.svc{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--card);position:relative;overflow:hidden;transition:transform .3s var(--ease),border-color .3s}
+.svc::before{content:"";position:absolute;inset:auto 0 0 0;height:3px;background:var(--lcd);transform:scaleX(0);transform-origin:0;transition:transform .4s var(--ease)}
+.svc:hover{transform:translateY(-4px);border-color:transparent}
+.svc:hover::before{transform:scaleX(1)}
+.svc b{display:block;font-size:17px}
+.svc p{font-size:14px;color:var(--soft);margin:4px 0 0}
+/* setup */
+.steps{counter-reset:n;list-style:none;padding:0;margin:20px 0 0}
+.steps li{counter-increment:n;padding:12px 0 12px 54px;position:relative;border-top:1px solid var(--line)}
+.steps li::before{content:counter(n);position:absolute;left:0;top:10px;width:38px;height:38px;border-radius:50%;background:var(--plum2);color:#fff;display:grid;place-items:center;font:700 17px "Baloo 2",sans-serif}
+code{font-size:.92em;background:var(--panel);padding:1px 6px;border-radius:5px;overflow-wrap:anywhere}
+.demo-note{margin:20px 0 0;padding:16px 18px;border-radius:14px;background:var(--panel);font-size:15px;color:var(--soft)}
+.demo-note b{color:var(--ink)}
+.safe{list-style:none;padding:0;margin:0}
+.safe li{padding:12px 0 12px 34px;border-top:1px solid var(--line);font-size:16px;position:relative}
+.safe li::before{content:"";position:absolute;left:0;top:16px;width:20px;height:20px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3L15 7' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")}
+/* closing */
+.closing{background:var(--plum);color:#f6ecf5;position:relative;overflow:hidden}
+.closing h2{color:#fff;max-width:20ch}
+.closing p{color:#dcc8dc;max-width:60ch}
+footer{background:#1d0d21;color:#bba9bf;font-size:14px;padding:24px max(5vw,16px)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+/* login */
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:16px;background:#12071599;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.modal.open{display:grid;animation:fade .3s both}
+@keyframes fade{from{opacity:0}}
+.sheet{width:min(440px,100%);max-height:calc(100% - 8px);overflow:auto;background:var(--card);color:var(--ink);border-radius:24px;box-shadow:0 30px 80px -20px #000;animation:pop .45s var(--ease) both;position:relative}
+.sheet.wide{width:min(720px,100%)}
+@keyframes pop{from{opacity:0;transform:translateY(30px) scale(.95)}}
+.sheet .x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:transparent;color:inherit;font-size:24px;line-height:1;z-index:2}
+.sheet .x:hover{background:var(--panel)}
+.guard-top{background:linear-gradient(180deg,var(--plum2),var(--plum));padding:24px 24px 0;display:grid;place-items:center;border-radius:24px 24px 0 0}
+.guard{width:200px;height:150px;display:block}
+.guard .hands{transition:transform .4s var(--ease)}
+.guard.cover .hands{transform:translateY(-86px)}
+.guard.peek .hands{transform:translateY(-64px)}
+.guard .pupil{transition:transform .15s}
+.guard .happy{opacity:0}
+.guard.ok .happy{opacity:1}
+.guard.ok .eye{opacity:0}
+.guard .salute{transform-origin:150px 150px;transform:rotate(60deg) translateY(40px);opacity:0;transition:transform .5s var(--ease),opacity .3s}
+.guard.ok .salute{transform:none;opacity:1}
+.form{padding:22px 26px 26px}
+.form h2{font-size:28px;margin-bottom:4px}
+.form .sub{color:var(--soft);font-size:15px}
+.field{margin-top:16px}
+.field label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.inp{display:flex;align-items:center;border:1.5px solid var(--line);border-radius:12px;background:var(--bg);transition:border-color .2s,box-shadow .2s}
+.inp:focus-within{border-color:var(--plum2);box-shadow:0 0 0 4px color-mix(in srgb,var(--lcd) 50%,transparent)}
+.inp span{padding-left:14px;color:var(--soft)}
+.inp input{flex:1;border:0;background:transparent;color:inherit;font:16px Hind,sans-serif;padding:12px 14px;min-height:48px;outline:none;letter-spacing:.04em}
+.inp button{border:0;background:transparent;color:var(--soft);min-height:44px;padding:0 14px;font-size:14px}
+.err{color:var(--red);font-size:14px;min-height:1.4em;margin-top:8px}
+.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
+.go{width:100%;justify-content:center;margin-top:6px;min-height:52px}
+.go .spin{width:20px;height:20px;border-radius:50%;border:3px solid currentColor;border-right-color:transparent;display:none;animation:spin .7s linear infinite}
+.go.busy .spin{display:block}.go.busy .lbl{display:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.demo{font-size:13px;color:var(--soft);text-align:center;margin-top:12px}
+/* dashboard */
+.dash{padding:26px}
+.dash h2{font-size:30px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.tile{background:var(--panel);border-radius:14px;padding:14px 16px}
+.tile strong{display:block;font:800 34px/1 "Baloo 2",sans-serif}
+.tile span{font-size:14px;color:var(--soft)}
+.calls{list-style:none;padding:0;margin:0}
+.calls li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--line);animation:rise .5s var(--ease) both}
+.calls .who{font-weight:600}
+.calls .when{font-size:13px;color:var(--soft);white-space:nowrap;text-align:right}
+.calls .what{font-size:14px;color:var(--soft);grid-column:1/-1}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:1px 10px;margin-left:8px;color:#fff;background:var(--c);vertical-align:2px}
+@media (max-width:900px){.route{grid-template-columns:minmax(0,1fr)}.route li{padding:0 0 24px 48px}.route li::before{left:12px;right:auto;top:0;bottom:0;width:4px;height:auto}.route li:last-child::before{display:none}.route .dot{top:0}.route .fill{display:none}.aws{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.scene{grid-template-columns:minmax(0,1fr)}.bubble,.alert{max-width:440px;min-height:0}.alert{justify-self:end;width:100%}.phone-wrap{order:-1}.warn .wrap,.cols,.verdicts{grid-template-columns:minmax(0,1fr)}nav a:not(.brand){display:none}.twosim{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){.aws{grid-template-columns:minmax(0,1fr)}.tiles{gap:8px}.tile strong{font-size:28px}table{font-size:13px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:400}.stack td:first-child{font-weight:600}.stack td:first-child::before{content:none}td:last-child{background:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}html{scroll-behavior:auto}.js .rv{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"></div>
+<nav id="nav" aria-label="Main">
+  <div class="in">
+    <a class="brand" href="#top"><svg class="shield" viewBox="0 0 28 32" aria-hidden="true"><path d="M14 1 26 6v9c0 8-5 13.5-12 16C7 28.5 2 23 2 15V6Z" fill="#c8e07a"/><path d="M9 16l3.5 3.5L20 12" fill="none" stroke="#2b1530" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Pehredaar</a>
+    <a href="#how">How it works</a>
+    <a href="#winter">Why winter</a>
+    <a href="#compare">Compare</a>
+    <a href="#setup">Set it up</a>
+    <button class="login-btn" type="button" data-login>Family login</button>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <div class="band">
+    <div class="wrap">
+      <h1><span>A</span> <span>guard</span> <span>on</span> <span>the</span> <span>line</span> <span>for</span> <span><em>parents</em> with</span> <span>feature phones</span></h1>
+      <p class="lede">Pehredaar answers calls to your parent's phone first. It asks the caller who they are, judges the answer with AI, and stops scammers before the phone even rings. No smartphone, no app, no internet needed.</p>
+      <div class="cta">
+        <a class="btn main" href="#how">See how it works</a>
+        <button class="btn ghost" type="button" data-login>Open the family dashboard</button>
+      </div>
+
+      <div class="scene" aria-live="polite">
+        <div>
+          <div class="bubble" id="bubble">
+            <small><span>Unknown caller</span><span id="lang">Hindi</span></small>
+            <div class="said" id="said"></div>
+            <span class="en" id="en"></span>
+          </div>
+          <p class="step-note" id="noteL">&nbsp;</p>
+        </div>
+        <div class="phone-wrap" id="pw">
+          <div class="halo" id="halo"></div>
+          <div class="phone" id="phone" role="img" aria-label="Maa's feature phone">
+            <div class="lcd" id="lcd"></div>
+            <div class="keys" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+          </div>
+          <span class="ring" aria-hidden="true"></span>
+        </div>
+        <div>
+          <div class="alert" id="alert">
+            <small><span id="alertFrom">Telegram, to the family</span><span>now</span></small>
+            <div id="alertText"></div>
+          </div>
+          <p class="step-note" id="noteR">&nbsp;</p>
+        </div>
+      </div>
+      <div class="picker" role="group" aria-label="Play an example call">
+        <button type="button" style="--c:#ff6b5e" data-call="0" aria-pressed="true">Scam call</button>
+        <button type="button" style="--c:#ffb547" data-call="1" aria-pressed="false">Suspicious call</button>
+        <button type="button" style="--c:#7ccf6b" data-call="2" aria-pressed="false">Genuine call</button>
+      </div>
+      <p class="note">Example calls. The scam call is based on a real electricity-bill scam reported in Bhopal.</p>
+    </div>
+  </div>
+  <svg class="hill" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C240 0 480 70 720 36 C960 4 1200 60 1440 24 V70 H0Z" fill="var(--lcd)"/></svg>
+</header>
+
+<main>
+<section class="warn band" aria-labelledby="warn-h" style="padding-top:clamp(24px,3vw,40px)">
+  <div class="wrap">
+    <div class="rv">
+      <h2 id="warn-h">What Maa hears before a doubtful call connects</h2>
+      <blockquote lang="hi">सावधान! यह कॉल धोखाधड़ी हो सकती है। किसी को भी OTP, PIN या पैसे न दें।</blockquote>
+    </div>
+    <div class="rv d2">
+      <p><em>"Careful! This call may be a fraud. Don't give anyone an OTP, PIN or money."</em></p>
+      <p>No reading, no app. A calm voice in her own language, spoken by Amazon Polly at the moment it matters. Pehredaar speaks Hindi and English.</p>
+      <div class="listen" id="listen">
+        <button class="btn" type="button" id="speak">Listen to the warning</button>
+        <span class="speakwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <small id="speakNote">Plays with your browser's voice. On a call, Amazon Polly speaks it.</small>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <h2 id="how-h" class="rv">How it works</h2>
+    <p class="lede rv d1">Family calls ring straight through. Every other caller talks to Pehredaar first.</p>
+    <ol class="route" id="route">
+      <li class="rv d1"><span class="dot">1</span><span class="fill"></span><b>The call is forwarded</b><p>Maa's public number (SIM 1) forwards every call to Pehredaar with <code>**21*</code>. In the hackathon demo, callers dial Pehredaar's US number directly.</p></li>
+      <li class="rv d2"><span class="dot">2</span><span class="fill"></span><b>Amazon Connect answers</b><p>A Lambda checks DynamoDB: is this number saved as family?</p></li>
+      <li class="rv d3"><span class="dot">3</span><span class="fill"></span><b>Lex asks who is calling</b><p>Amazon Lex V2 asks the caller who they are and why they're calling.</p></li>
+      <li class="rv d4"><span class="dot">4</span><span class="fill"></span><b>Bedrock judges the answer</b><p>An AI model on Amazon Bedrock reads it, backed up by keyword rules in English and Hindi.</p></li>
+      <li class="rv d5"><span class="dot">5</span><span class="fill"></span><b>Connect, warn or block</b><p>Safe calls ring Maa's private number (SIM 2). The family gets an alert on Telegram.</p></li>
+    </ol>
+    <div class="verdicts">
+      <div class="v rv" style="--c:var(--green)"><h3>Genuine</h3><p>A delivery driver, a clinic, a neighbour. The call is connected and Maa's phone rings as normal.</p></div>
+      <div class="v rv d1" style="--c:var(--amber)"><h3>Suspicious</h3><p>Could be real, could be a trick. Maa first hears the Hindi warning, then the call connects. The family is told.</p></div>
+      <div class="v rv d2" style="--c:var(--red)"><h3>Scam</h3><p>"Digital arrest", fake KYC, a power cut threat. The call is blocked, Maa's phone never rings, and the family is alerted.</p></div>
+    </div>
+    <div class="twosim rv">
+      <svg viewBox="0 0 150 70" aria-hidden="true"><rect x="2" y="16" width="34" height="44" rx="6" fill="none" stroke="currentColor" stroke-width="2"/><text x="19" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">1</text><rect x="114" y="16" width="34" height="44" rx="6" fill="#c8e07a" stroke="currentColor" stroke-width="2"/><text x="131" y="44" text-anchor="middle" font-size="12" font-weight="700" fill="#1f2a10">2</text><circle cx="75" cy="38" r="15" fill="#41214a"/><path d="M69 38l4 4 8-8" fill="none" stroke="#c8e07a" stroke-width="2.5" stroke-linecap="round"/><path class="flow" d="M38 38H58M92 38H112" stroke="currentColor" stroke-width="2" fill="none"/></svg>
+      <p style="margin:0"><b>Why two SIMs?</b> If safe calls went back to the public number, they would be forwarded to Pehredaar again, in a loop. So they ring SIM 2, a private number only Pehredaar knows. Scammers can't reach it.</p>
+    </div>
+  </div>
+</section>
+
+<section class="band winter" id="winter" aria-labelledby="winter-h">
+  <div class="wrap cols">
+    <div>
+      <h2 id="winter-h" class="rv">Winter is when the scripts work best</h2>
+      <ul class="reasons">
+        <li class="rv d1"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M20 3 8 21h9l-2 12 13-19h-9z" fill="#ffb547"/></svg><div><b>Bills peak.</b> Heaters and geysers push bills up, so "your power will be cut tonight" sounds believable.</div></li>
+        <li class="rv d2"><svg viewBox="0 0 36 36" aria-hidden="true"><rect x="6" y="14" width="24" height="18" rx="3" fill="#ff6b5e"/><rect x="4" y="9" width="28" height="7" rx="2" fill="#c4302b"/><rect x="16" y="9" width="4" height="23" fill="#c8e07a"/></svg><div><b>It's festive season.</b> Parcels, gifts and payments make fake courier, prize and "wrong transfer" calls land more often.</div></li>
+        <li class="rv d3"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M8 30V16L18 8l10 8v14z" fill="#41214a"/><rect x="15" y="20" width="6" height="10" fill="#ffb547"/></svg><div><b>Parents are more alone.</b> Many stay indoors in the cold months, often in a different city from their children.</div></li>
+        <li class="rv d4"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="13" fill="none" stroke="#7a5c80" stroke-width="3"/><path d="M18 10v8l6 4" stroke="#7a5c80" stroke-width="3" fill="none" stroke-linecap="round"/></svg><div><b>Family is busy.</b> Year-end deadlines and travel mean fewer check-in calls, just when scammers call more.</div></li>
+      </ul>
+    </div>
+    <div class="stats">
+      <div class="stat rv"><strong data-count="1935" data-pre="₹" data-post=" crore">₹1,935 crore</strong><p>lost to "digital arrest" scams in India in 2024, across about 1.24 lakh complaints, per government figures given to the Supreme Court.</p><a href="https://theprint.in/judiciary/e-zero-fir-mechanism-now-operational-in-19-states-govt-tells-sc-bench-hearing-digital-arrests-case/3005204/">ThePrint</a></div>
+      <div class="stat rv d1"><strong data-count="100" data-pre="₹" data-post=" crore+">₹100 crore+</strong><p>lost by senior citizens in Pune alone, in 136 digital arrest scams over 19 months.</p><a href="https://www.punekarnews.in/senior-citizens-lose-rs-100-crore-in-136-digital-arrest-scams-in-pune-in-19-months/">Punekar News</a></div>
+      <div class="stat rv d2"><strong data-count="8" data-pre="₹" data-post=" lakh">₹8 lakh</strong><p>taken from a 68-year-old in Bhopal after a caller threatened to cut his electricity.</p><a href="https://www.freepressjournal.in/bhopal/bhopal-cyber-fraud-surge-elderly-man-loses-8-lakh-in-fake-electricity-scam">Free Press Journal</a></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="compare" aria-labelledby="cmp-h">
+  <div class="wrap">
+    <h2 id="cmp-h" class="rv">Built for the phone Maa actually uses</h2>
+    <p class="lede rv d1">Most scam-call tools need a smartphone and a parent who reads the screen. Pehredaar works in the network, before the call rings.</p>
+    <div class="tbl rv d2">
+      <table class="stack">
+        <thead><tr><th></th><th>Google Scam Detection</th><th>Truecaller Family</th><th>Airtel network filter</th><th>Pehredaar</th></tr></thead>
+        <tbody>
+          <tr><td>Works on feature phones</td><td class="n">No</td><td class="n">No</td><td class="m">Unclear</td><td class="y">Yes</td></tr>
+          <tr><td>Understands what the caller says</td><td class="y">Yes</td><td class="n">No</td><td class="n">No, call patterns only</td><td class="y">Yes</td></tr>
+          <tr><td>Alerts the family live</td><td class="n">No</td><td class="y">Yes, app only</td><td class="n">No</td><td class="y">Yes</td></tr>
+          <tr><td>Spoken warning in Hindi or English</td><td class="m">Hindi</td><td class="n">No</td><td class="n">No</td><td class="y">Yes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small">Based on each product's public features at the time of writing.</p>
+  </div>
+</section>
+
+<section class="band winter" aria-labelledby="aws-h">
+  <div class="wrap">
+    <h2 id="aws-h" class="rv">Built on AWS</h2>
+    <p class="lede rv d1">Serverless from end to end, deployed from one AWS SAM template.</p>
+    <div class="aws">
+      <div class="svc rv"><b>Amazon Connect</b><p>Answers the forwarded call and runs the contact flow.</p></div>
+      <div class="svc rv d1"><b>Amazon Lex V2</b><p>Asks the caller who they are and turns their answer into text.</p></div>
+      <div class="svc rv d2"><b>Amazon Bedrock</b><p>The AI model that judges the call through the Converse API.</p></div>
+      <div class="svc rv"><b>AWS Lambda</b><p>Two Python functions: the family allowlist and the scam judge.</p></div>
+      <div class="svc rv d1"><b>Amazon DynamoDB</b><p>Family contacts and a log of every screened call.</p></div>
+      <div class="svc rv d2"><b>Amazon Polly</b><p>Speaks the Hindi warning to the parent.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="setup" aria-labelledby="setup-h">
+  <div class="wrap cols">
+    <div class="rv">
+      <h2 id="setup-h">What a family needs</h2>
+      <ol class="steps">
+        <li>A dual-SIM feature phone for Maa. Most basic phones sold in India already are.</li>
+        <li>A second SIM for the private number. Only Pehredaar knows it.</li>
+        <li>Turn on forwarding once from Maa's phone: <code>**21*&lt;Pehredaar number&gt;#</code></li>
+        <li>Save family numbers so their calls ring straight through.</li>
+        <li>Join the Telegram alerts so you hear about every blocked or doubtful call.</li>
+      </ol>
+      <p class="demo-note"><b>Hackathon demo:</b> Pehredaar's number is currently a US number on Amazon Connect, so the demo calls it directly. Forwarding from Maa's SIM, as above, needs an Indian Pehredaar number, which comes next.</p>
+    </div>
+    <div class="rv d2">
+      <h2 style="font-size:clamp(26px,3vw,34px)">Safe by design</h2>
+      <ul class="safe">
+        <li><b>A call never fails because of the AI.</b> If Bedrock errors or times out, keyword rules decide.</li>
+        <li><b>Blocking needs the AI to agree.</b> When the AI says genuine but the rules see red flags, the call connects with a warning instead.</li>
+        <li><b>Silent callers</b> get a warning, not a block.</li>
+        <li><b>No secrets in code.</b> The Telegram token lives in AWS Systems Manager Parameter Store.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="band closing" aria-labelledby="end-h">
+  <div class="wrap">
+    <h2 id="end-h" class="rv">This winter, keep your parents safe from scam calls</h2>
+    <p class="rv d1">Pehredaar means "guard" in Hindi. It stands between Maa and every stranger who calls, and tells you when someone tries.</p>
+    <div class="cta rv d2">
+      <a class="btn main" href="https://github.com/mayankwadaskar-byte/pehredaar-winter-hacks">See the code</a>
+      <button class="btn ghost" type="button" data-login>Family login</button>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Pehredaar &middot; built solo for Winter Hacks 2026 (WeMakeDevs &times; AWS)</span>
+    <span>By Mayank Wadaskar</span>
+  </div>
+</footer>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="login-h">
+  <div class="sheet" id="sheet">
+    <button class="x" type="button" id="close" aria-label="Close">&times;</button>
+    <div id="loginView">
+      <div class="guard-top">
+        <svg class="guard" id="guard" viewBox="0 0 200 150" role="img" aria-label="Pehredaar, the watchman">
+          <path d="M36 150C40 118 68 104 100 104s60 14 64 46Z" fill="#6b7a3a"/>
+          <path d="M86 105l14 18 14-18" fill="#57652d"/>
+          <circle cx="128" cy="132" r="6" fill="#e0c35a"/>
+          <rect x="91" y="92" width="18" height="16" fill="#b0714a"/>
+          <circle cx="62" cy="74" r="8" fill="#b0714a"/><circle cx="138" cy="74" r="8" fill="#b0714a"/>
+          <ellipse cx="100" cy="72" rx="38" ry="40" fill="#c98a5b"/>
+          <path d="M60 54C62 24 138 24 140 54Z" fill="#4f5d27"/>
+          <rect x="58" y="49" width="84" height="9" rx="4" fill="#3e4a1d"/>
+          <circle cx="100" cy="40" r="5" fill="#e0c35a"/>
+          <path d="M76 68q8-5 16 0M108 68q8-5 16 0" stroke="#3a2416" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <g class="eye"><ellipse cx="84" cy="80" rx="7.5" ry="7.5" fill="#fff"/><ellipse cx="116" cy="80" rx="7.5" ry="7.5" fill="#fff"/><circle class="pupil" cx="84" cy="80" r="3.6" fill="#1d1012"/><circle class="pupil" cx="116" cy="80" r="3.6" fill="#1d1012"/></g>
+          <path class="happy" d="M77 81q7-7 14 0M109 81q7-7 14 0" stroke="#1d1012" stroke-width="3" fill="none" stroke-linecap="round"/>
+          <path d="M100 80q-4 9 0 12" stroke="#8d5535" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M78 101c8-9 17-7 22-3 5-4 14-6 22 3-8-2-14 2-22 1-8 1-14-3-22-1Z" fill="#2a1a12"/>
+          <path d="M92 108q8 5 16 0" stroke="#7a3d2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <g class="salute"><rect x="138" y="70" width="14" height="44" rx="7" fill="#6b7a3a" transform="rotate(-35 145 92)"/><circle cx="134" cy="58" r="9" fill="#c98a5b"/></g>
+          <g class="hands"><rect x="66" y="170" width="30" height="50" rx="12" fill="#6b7a3a"/><rect x="104" y="170" width="30" height="50" rx="12" fill="#6b7a3a"/><circle cx="82" cy="166" r="15" fill="#c98a5b"/><circle cx="118" cy="166" r="15" fill="#c98a5b"/></g>
+        </svg>
+      </div>
+      <form class="form" id="form" novalidate>
+        <h2 id="login-h">Family login</h2>
+        <p class="sub">See every call Pehredaar screened for Maa.</p>
+        <div class="field">
+          <label for="ph">Your mobile number</label>
+          <div class="inp"><span>+91</span><input id="ph" inputmode="numeric" autocomplete="off" maxlength="10" placeholder="98765 43210"></div>
+        </div>
+        <div class="field">
+          <label for="pin">4-digit PIN</label>
+          <div class="inp"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" placeholder="••••"><button type="button" id="showPin" aria-pressed="false">Show</button></div>
+        </div>
+        <p class="err" id="err" role="alert"></p>
+        <button class="btn main go" type="submit" id="go"><span class="lbl">Log in</span><span class="spin" aria-hidden="true"></span></button>
+        <p class="demo">Demo only: any 10-digit number and 4-digit PIN work. Nothing is sent or stored.</p>
+      </form>
+    </div>
+    <div id="dashView" hidden>
+      <div class="dash">
+        <h2 id="dash-h">Namaste! Maa is safe.</h2>
+        <p class="sub" style="color:var(--soft)">Calls Pehredaar screened in the last two days.</p>
+        <div class="tiles" id="tiles"></div>
+        <ul class="calls" id="calls"></ul>
+        <p class="demo">Sample data, showing what the family dashboard will look like.</p>
+        <button class="btn dark" type="button" id="logout" style="margin-top:8px">Log out</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+  const $ = s => document.querySelector(s);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if ('IntersectionObserver' in window) document.documentElement.classList.add('js');
+
+  // Table cells get their column heading for the stacked phone layout.
+  for (const t of document.querySelectorAll('table.stack')) {
+    const heads = [...t.rows[0].cells].map(c => c.textContent);
+    for (const r of [...t.rows].slice(1)) [...r.cells].forEach((c, i) => { c.dataset.l = heads[i] || ''; });
+  }
+
+  // Sticky nav and scroll progress.
+  const nav = $('#nav'), bar = $('#progress');
+  const onScroll = () => {
+    nav.classList.toggle('solid', scrollY > 30);
+    const h = document.documentElement.scrollHeight - innerHeight;
+    bar.style.transform = `scaleX(${h > 0 ? scrollY / h : 0})`;
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // Reveal on scroll, count-ups, and the route animation.
+  const countUp = el => {
+    const to = +el.dataset.count, pre = el.dataset.pre, post = el.dataset.post, t0 = performance.now();
+    const tick = now => {
+      const k = Math.min(1, (now - t0) / 1400), e = 1 - (1 - k) ** 3;
+      el.textContent = pre + Math.round(to * e).toLocaleString('en-IN') + post;
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  if ('IntersectionObserver' in window) {
+    const seen = new IntersectionObserver(es => {
+      for (const e of es) if (e.isIntersecting) {
+        e.target.classList.add('in');
+        for (const c of e.target.querySelectorAll('[data-count]')) if (!calm) countUp(c);
+        seen.unobserve(e.target);
+      }
+    }, { threshold: .15 });
+    document.querySelectorAll('.rv').forEach(el => seen.observe(el));
+    const routeObs = new IntersectionObserver(es => es.forEach(e => $('#route').classList.toggle('on', e.isIntersecting)), { threshold: .3 });
+    routeObs.observe($('#route'));
+  }
+
+  // Snow over the hero.
+  const cv = $('#snow'), ctx = cv.getContext('2d');
+  let flakes = [], snowOn = !calm, raf = 0;
+  const sizeSnow = () => {
+    const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1;
+    cv.width = r.width * d; cv.height = r.height * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(r.width / 14);
+    flakes = Array.from({ length: n }, () => ({ x: Math.random() * r.width, y: Math.random() * r.height, r: .8 + Math.random() * 2.2, s: .3 + Math.random() * .8, w: Math.random() * 6.28 }));
+  };
+  const drawSnow = () => {
+    const W = cv.clientWidth, H = cv.clientHeight;
+    ctx.clearRect(0, 0, W, H); ctx.fillStyle = '#ffffff';
+    for (const f of flakes) {
+      f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .3;
+      if (f.y > H + 4) { f.y = -4; f.x = Math.random() * W; }
+      ctx.globalAlpha = .25 + f.r / 5; ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.29); ctx.fill();
+    }
+    raf = requestAnimationFrame(drawSnow);
+  };
+  const snowRO = new ResizeObserver(sizeSnow); snowRO.observe(cv);
+  if (snowOn) {
+    const heroObs = new IntersectionObserver(es => { cancelAnimationFrame(raf); if (es[0].isIntersecting) drawSnow(); });
+    heroObs.observe($('.hero'));
+  }
+
+  // The live call demo.
+  const CALLS = [
+    { kind: 'SCAM', c: '#ff6b5e', said: 'Main bijli vibhag se bol raha hoon. Aaj raat bijli kat jayegi. Abhi chhota payment kar dijiye.', en: '"I\'m from the electricity board. Your power will be cut tonight. Make a small payment now."',
+      hi: 'कॉल रोकी गई', sub: 'Call blocked', alert: '<b>Call BLOCKED for Maa</b> · electricity-bill scam. The caller threatened a power cut tonight and asked for a payment.', from: 'Telegram, to the family', noteR: 'Maa\'s phone never rang' },
+    { kind: 'SUSPICIOUS', c: '#ffb547', said: 'Courier se bol raha hoon, aapka parcel aaya hai. Address confirm karna tha.', en: '"I\'m calling from the courier, a parcel has come for you. I need to confirm the address."',
+      hi: 'सावधान!', sub: 'Warning played, then connected', alert: '<b>Warning played to Maa</b> · possible courier scam. The caller asked to confirm her address.', from: 'Telegram, to the family', noteR: 'Maa heard the Hindi warning first' },
+    { kind: 'GENUINE', c: '#7ccf6b', said: 'Clinic se bol rahe hain. Kal subah ka appointment confirm karna tha.', en: '"We\'re calling from the clinic to confirm tomorrow morning\'s appointment."',
+      hi: 'कॉल जुड़ रही है', sub: 'Connecting to Maa', alert: '<b>Genuine call, connected</b> · a clinic confirming an appointment. No alert needed.', from: 'Call log', noteR: 'Maa\'s phone rang as normal' }
+  ];
+  const lcd = $('#lcd'), phone = $('#phone'), pw = $('#pw'), halo = $('#halo'), bub = $('#bubble'), said = $('#said'), en = $('#en'), al = $('#alert');
+  let cur = 0, timers = [], auto = !calm;
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const screen = (main, extra) => { lcd.innerHTML = `<div class="bar"><span>Maa</span><span>9:41 PM</span></div>${main}${extra || ''}`; };
+  const play = i => {
+    timers.forEach(clearTimeout); timers = []; cur = i;
+    const c = CALLS[i];
+    document.querySelectorAll('[data-call]').forEach(b => b.setAttribute('aria-pressed', b.dataset.call == i));
+    pw.style.setProperty('--vc', c.c); al.style.setProperty('--vc', c.kind === 'GENUINE' ? 'var(--green)' : c.kind === 'SCAM' ? '#c4302b' : '#a86400');
+    al.classList.remove('show'); halo.classList.remove('on'); bub.classList.remove('done'); pw.classList.remove('listen');
+    $('#noteR').innerHTML = '&nbsp;'; $('#alertFrom').textContent = c.from; $('#alertText').innerHTML = c.alert;
+    const verdict = () => {
+      phone.classList.remove('ringing'); pw.classList.remove('listen'); bub.classList.add('done');
+      said.textContent = c.said; en.textContent = c.en; en.style.opacity = 1;
+      screen(`<div class="stamp"><div class="hi">${c.hi}</div><div>${c.sub}</div><span class="tag">${c.kind}</span></div>`);
+      halo.classList.add('on'); al.classList.add('show');
+      $('#noteL').textContent = 'Judged by AI on Amazon Bedrock'; $('#noteR').textContent = c.noteR;
+      if (auto) later(() => play((i + 1) % CALLS.length), 4200);
+    };
+    if (calm) { verdict(); return; }
+    said.textContent = ''; en.textContent = c.en; en.style.opacity = 0;
+    screen('<div>Incoming call</div><div class="hi">Anjaan number</div><div>Pehredaar picked up</div>');
+    phone.classList.add('ringing'); $('#noteL').textContent = 'Someone calls Maa';
+    later(() => {
+      phone.classList.remove('ringing'); pw.classList.add('listen');
+      screen('<div>Pehredaar</div><div class="hi">सुन रहा है</div><div>Listening</div>', '<div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>');
+      $('#noteL').textContent = 'Pehredaar asks: who is calling, and why?';
+      let k = 0;
+      const type = () => { said.textContent = c.said.slice(0, ++k); if (k < c.said.length) later(type, 28); else later(think, 400); };
+      type();
+    }, 1300);
+    const think = () => { en.style.opacity = 1; pw.classList.remove('listen'); screen('<div>Pehredaar</div><div class="hi dots">Judging</div><div>Checking for scam signs</div>'); later(verdict, 1100); };
+  };
+  document.querySelectorAll('[data-call]').forEach(b => b.addEventListener('click', () => { auto = false; play(+b.dataset.call); }));
+  play(0);
+
+  // Speak the Hindi warning with the browser's voice.
+  const speakBtn = $('#speak'), listen = $('#listen');
+  speakBtn.addEventListener('click', () => {
+    try {
+      const synth = window.speechSynthesis;
+      if (!synth) throw new Error('no speech');
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance('सावधान! यह कॉल धोखाधड़ी हो सकती है। किसी को भी OTP, PIN या पैसे न दें।');
+      u.lang = 'hi-IN'; u.rate = .9;
+      const v = synth.getVoices().find(x => x.lang && x.lang.toLowerCase().startsWith('hi'));
+      if (v) u.voice = v;
+      u.onstart = () => listen.classList.add('speaking');
+      u.onend = u.onerror = () => listen.classList.remove('speaking');
+      synth.speak(u);
+    } catch (e) { $('#speakNote').textContent = "Your browser can't speak this. On a call, Amazon Polly speaks it."; }
+  });
+
+  // Family login with the watchman.
+  const modal = $('#modal'), guard = $('#guard'), ph = $('#ph'), pin = $('#pin'), err = $('#err'), go = $('#go'), form = $('#form');
+  const pupils = guard.querySelectorAll('.pupil');
+  let opener = null;
+  const look = (dx, dy) => pupils.forEach(p => { p.style.transform = `translate(${dx}px,${dy}px)`; });
+  const openLogin = e => {
+    opener = e && e.currentTarget; modal.classList.add('open'); document.body.style.overflow = 'hidden';
+    const loggedIn = !$('#dashView').hidden;
+    setTimeout(() => (loggedIn ? $('#logout') : ph).focus(), 60);
+  };
+  const closeLogin = () => { modal.classList.remove('open'); document.body.style.overflow = ''; if (opener) opener.focus(); };
+  document.querySelectorAll('[data-login]').forEach(b => b.addEventListener('click', openLogin));
+  $('#close').addEventListener('click', closeLogin);
+  modal.addEventListener('click', e => { if (e.target === modal) closeLogin(); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && modal.classList.contains('open')) closeLogin(); });
+
+  const follow = () => { const k = Math.min(ph.value.length / 10, 1); look(-4 + 8 * k, 3); };
+  ph.addEventListener('focus', () => { guard.classList.remove('cover', 'peek'); follow(); });
+  ph.addEventListener('input', () => { ph.value = ph.value.replace(/\D/g, '').slice(0, 10); follow(); err.textContent = ''; });
+  ph.addEventListener('blur', () => look(0, 0));
+  const showPin = $('#showPin');
+  pin.addEventListener('focus', () => { guard.classList.remove('cover', 'peek'); guard.classList.add(pin.type === 'text' ? 'peek' : 'cover'); });
+  pin.addEventListener('input', () => { pin.value = pin.value.replace(/\D/g, '').slice(0, 4); err.textContent = ''; });
+  pin.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== showPin) guard.classList.remove('cover', 'peek'); }, 0));
+  showPin.addEventListener('click', () => {
+    const show = pin.type === 'password'; pin.type = show ? 'text' : 'password';
+    showPin.textContent = show ? 'Hide' : 'Show'; showPin.setAttribute('aria-pressed', show);
+    guard.classList.remove('cover', 'peek'); guard.classList.add(show ? 'peek' : 'cover'); pin.focus();
+  });
+
+  const SAMPLE = [
+    { who: 'Unknown, +91 98xxx xx521', when: 'Today, 9:41 PM', v: 'SCAM', what: 'Threatened a power cut tonight and asked for a payment. Blocked.' },
+    { who: 'Unknown, +91 70xxx xx310', when: 'Today, 4:10 PM', v: 'SUSPICIOUS', what: 'Courier asking to confirm her address. Maa heard the warning.' },
+    { who: 'Unknown, +91 20xxx xx884', when: 'Today, 11:02 AM', v: 'GENUINE', what: 'Clinic confirming tomorrow\'s appointment. Connected.' },
+    { who: 'Rahul (family)', when: 'Yesterday, 7:15 PM', v: 'FAMILY', what: 'Saved family number. Rang straight through.' },
+    { who: 'Unknown, +91 88xxx xx067', when: 'Yesterday, 2:30 PM', v: 'SCAM', what: 'Claimed to be CBI and spoke of a "digital arrest". Blocked.' }
+  ];
+  const COL = { SCAM: '#c4302b', SUSPICIOUS: '#a86400', GENUINE: '#2f7d32', FAMILY: '#41214a' };
+  const showDash = () => {
+    const n = v => SAMPLE.filter(s => s.v === v).length;
+    $('#tiles').innerHTML = [[SAMPLE.length, 'calls screened'], [n('SCAM'), 'scams blocked'], [n('SUSPICIOUS'), 'warnings played']].map(([a, b]) => `<div class="tile"><strong>${a}</strong><span>${b}</span></div>`).join('');
+    $('#calls').innerHTML = SAMPLE.map((s, i) => `<li style="animation-delay:${i * 80}ms"><div class="who">${s.who}<span class="chip" style="--c:${COL[s.v]}">${s.v[0] + s.v.slice(1).toLowerCase()}</span></div><div class="when">${s.when}</div><div class="what">${s.what}</div></li>`).join('');
+    $('#loginView').hidden = true; $('#dashView').hidden = false;
+    $('#sheet').classList.add('wide'); modal.setAttribute('aria-labelledby', 'dash-h');
+    $('#sheet').style.animation = 'none'; void $('#sheet').offsetWidth; $('#sheet').style.animation = '';
+    $('#logout').focus();
+  };
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const bad = ph.value.length !== 10 ? 'Enter your 10-digit mobile number.' : pin.value.length !== 4 ? 'Enter your 4-digit PIN.' : '';
+    if (bad) { err.textContent = bad; form.classList.remove('shake'); void form.offsetWidth; form.classList.add('shake'); look(0, 0); guard.classList.remove('cover', 'peek'); return; }
+    err.textContent = ''; go.classList.add('busy'); go.disabled = true;
+    guard.classList.remove('cover', 'peek'); look(0, 0);
+    setTimeout(() => { go.classList.remove('busy'); guard.classList.add('ok'); go.querySelector('.lbl').textContent = 'Welcome!'; }, calm ? 0 : 1100);
+    setTimeout(() => { showDash(); go.disabled = false; go.querySelector('.lbl').textContent = 'Log in'; guard.classList.remove('ok'); }, calm ? 0 : 2100);
+  });
+  $('#logout').addEventListener('click', () => {
+    form.reset(); pin.type = 'password'; showPin.textContent = 'Show';
+    $('#dashView').hidden = true; $('#loginView').hidden = false; $('#sheet').classList.remove('wide');
+    modal.setAttribute('aria-labelledby', 'login-h'); ph.focus();
+  });
+}
+</script>
+</body>
+</html>
