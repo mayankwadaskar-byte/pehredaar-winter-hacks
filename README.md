@@ -8,6 +8,8 @@ calls come with a spoken warning to the parent, and the family gets a Telegram a
 
 **This winter, keep your parents safe from scam calls.**
 
+**Website:** [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/)
+
 The warning Maa hears before a suspicious call connects:
 
 > **सावधान! यह कॉल धोखाधड़ी हो सकती है। किसी को भी OTP, PIN या पैसे न दें।**
@@ -133,6 +135,7 @@ status and plan, the deck's "What's next" slide, and the deploy script's default
 | `src/pehredaar/store.py` | DynamoDB family allowlist and call log (transcripts expire after 90 days) |
 | `template.yaml` | AWS SAM template: two Lambdas, two DynamoDB tables, IAM permissions |
 | `scripts/add_contact.py` | Adds a family member to the allowlist |
+| `index.html`, `pehredaar-website.zip` | Copies of the website at the repo root, which Vercel serves |
 | `site/index.html`, `site/deploy.sh` | The project website (built before the hackathon) and a script that deploys it to AWS Amplify |
 | `site/explainer.html` | A one-page explainer of Pehredaar for family and judges (built before the hackathon) |
 | `docs/architecture.md` | How the pieces fit: contact flow, what the bot says, how verdicts are decided, data, alerts |
@@ -189,6 +192,9 @@ and Python.
 7. **Build the Lex V2 bot and the Amazon Connect contact flow** by following [docs/setup.md](docs/setup.md).
 
 ## Website
+
+The website is live at [pehredaar-winter-hacks-zdvo.vercel.app](https://pehredaar-winter-hacks-zdvo.vercel.app/), hosted on Vercel from the
+`index.html` at the root of this repo, a copy of `site/index.html`. Keep the two the same when you edit it.
 
 `site/index.html` is a single page with no build step. To put it on AWS Amplify Hosting, either zip
 `index.html` and drag it into **Amplify → Create new app → Deploy without Git**, or run this from a
